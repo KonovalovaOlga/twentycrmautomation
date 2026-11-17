@@ -1,0 +1,39 @@
+---
+description: Twenty CRM QA automation — core standards for tests
+alwaysApply: true
+---
+
+# Twenty CRM QA Automation
+
+Node.js **JavaScript** project: **Selenium WebDriver** (UI), **Mocha** (runner), **assert/strict** (API and UI checks), HTTP API tests, **GitHub** for source and CI.
+
+## Test quality
+
+- One behavior per test; clear `describe` / `it` names.
+- Prefer stable selectors (`data-testid`, roles); avoid layout-only XPath.
+- Use explicit waits, not fixed sleeps.
+- Tests must not depend on run order; clean up data you create.
+- Fix or track flaky tests—do not hide failures with extra retries.
+
+## Test data and config
+
+- No real customer data or production credentials in the repo.
+- Use factories or API setup with unique names; load URLs and secrets from env (see `.env.example`).
+- Keep reports and artifacts out of git (`reports/`, `test-results/`).
+
+## Code structure (MVP)
+
+- Group UI tests, API tests, page objects, and shared helpers in a simple, consistent layout; follow what is already in the repo.
+- Page objects: actions and locators; keep assertions in tests unless the repo already does otherwise.
+- Always quit the WebDriver in teardown.
+
+## API testing
+
+- Shared client: base URL, auth, timeouts.
+- Assert status and fields that matter for the scenario; delete or reset records you create when possible.
+
+## Security
+
+- Secrets only in env or CI secrets—never in code, logs, or commits.
+- Use a dedicated QA workspace; redact tokens in failures and CI output.
+- Do not weaken assertions or guess Twenty CRM URLs, selectors, or API paths — use the codebase.

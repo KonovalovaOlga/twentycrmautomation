@@ -1,0 +1,18 @@
+{
+  "name": "twentycrmautomation",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UI and API QA automation for Twenty CRM",
+  "scripts": {
+    "test": "npm run test:ui",
+    "test:ui": "mocha --require ./tests/mochaHooks.js \"tests/ui/**/*.test.js\" --timeout 120000"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.7",
+    "mocha": "^11.1.0",
+    "selenium-webdriver": "^4.28.1"
+  }
+}

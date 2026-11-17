@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+!.env.example
+reports/
+test-results/
+.DS_Store
+PROJECT_BRIEF.md
