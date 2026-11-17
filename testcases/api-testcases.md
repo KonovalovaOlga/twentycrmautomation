@@ -32,6 +32,9 @@ Playground for the same API: Settings → Developers → API.
 | API-011 | Batch of 61 people is one complete write (docs say max 60) |
 | API-012 | Duplicate email is rejected |
 | API-013 | DELETE then GET by id does not return the person |
+| API-014 | Opportunity remains after its company is deleted |
+| API-015 | Person remains and loses the company link when the company is deleted |
+| API-016 | Filter by a deleted company returns no people |
 
 Exact status codes and field shapes are confirmed on the local instance against OpenAPI. Tests that create records delete them afterwards.
 
@@ -208,3 +211,56 @@ API-013: Twenty CRM > People > GET by id after DELETE does not return the person
 **Expected result**
 
 DELETE succeeds. GET after delete is **404** (or the person is marked deleted and not returned as a live record — confirm on local Core REST; do not assume UI trash behavior).
+
+API-014: Twenty CRM > Opportunities > An opportunity remains after its company is deleted
+
+**Steps to reproduce**
+
+1. Create a QA company and a QA opportunity linked to it.
+2. Get the opportunity by ID and confirm it is linked to the company.
+3. Delete the company by ID.
+4. Get the opportunity by the same ID.
+
+**Expected result**
+
+The company DELETE succeeds. The opportunity GET returns `200` and the same ID.
+
+**Cleanup**
+
+Delete the QA opportunity and the QA company if either still exists.
+
+API-015: Twenty CRM > People > A person remains and loses the company link when the company is deleted
+
+**Steps to reproduce**
+
+1. Create a QA company and a QA person linked to it.
+2. Get the person by ID and confirm the company link.
+3. Delete the company by ID.
+4. Get the person by the same ID.
+
+**Expected result**
+
+The company DELETE succeeds. The person GET returns `200` and the same ID. The person has no company link.
+
+**Cleanup**
+
+Delete the QA person and the QA company if either still exists.
+
+API-016: Twenty CRM > People list > Filtering by a deleted company returns no people
+
+**Steps to reproduce**
+
+1. Create a QA company and a QA person linked to it.
+2. Filter the people list by the company ID. Confirm the QA person is in the results.
+3. Delete the company by ID.
+4. Repeat the same filter request.
+
+**Expected result**
+
+The company DELETE succeeds. The repeated filter request returns `200` and an empty list.
+
+**Cleanup**
+
+Delete the QA person and the QA company if either still exists.
+
+Note (API-014–016): Standard person and opportunity `company` uses `onDelete` SET_NULL (`companyId`) — **Verify locally** on `/rest/open-api/core`. CASCADE would delete the linked records. RESTRICT would reject company DELETE. For API-016, an empty filter and a missing person means the person was deleted, not unlinked.

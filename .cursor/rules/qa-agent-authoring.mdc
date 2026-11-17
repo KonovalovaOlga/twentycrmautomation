@@ -1,0 +1,16 @@
+---
+description: How to write QA subagents in this repository
+globs: .cursor/agents/**
+alwaysApply: false
+---
+
+# QA agent authoring
+
+Use this rule when creating or updating a QA subagent in `.cursor/agents/`. Use `testcase-design` and `test-automation` as examples. Keep detailed test-design and automation steps in skills, not in the agent file.
+
+- Give the agent a short name that describes its job. In the description, say what it does and when to use it. If you include a slash command, use the agent’s name (`/testcase-design`, `/test-automation`).
+- Use simple English. Keep the definition short and state each instruction once.
+- Point to existing project rules and skills by their actual file paths, such as `.cursor/rules/qa-project.mdc`, `.cursor/skills/testcases-create/SKILL.md`, and `.cursor/skills/autotests-create/SKILL.md`.
+- State what the agent should return and when it should stop. For reviews, state what to check and how to report issues (`Ready to automate` or `Needs changes`, `Verify locally`).
+- If the agent only drafts or reviews in chat, set `readonly: true` (`testcase-design`). If it can edit files or run tests, state when it may do so.
+- If the agent has multiple stages, say how it moves from one to the next. `test-automation` writes code only for the cases the user selects and runs tests only when asked.
