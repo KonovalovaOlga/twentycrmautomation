@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
 const { CompaniesPage } = require('../../components/companiesPage');
+const { qaPerson, qaCompany } = require('../../lib/testData');
 
 describe('TC-008 Unlink company from person', function () {
   let driver;
@@ -10,9 +11,8 @@ describe('TC-008 Unlink company from person', function () {
 
   before(async function () {
     driver = await getDriver();
-    const stamp = Date.now();
-    personName = `QA LinkPerson ${stamp}`;
-    companyName = `QA LinkCo ${stamp}`;
+    personName = qaPerson({ label: 'Link' }).fullName;
+    companyName = qaCompany({ label: 'Link' }).name;
   });
 
   it('company is not shown on the person after unlink and reload', async function () {

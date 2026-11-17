@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { CompaniesPage } = require('../../components/companiesPage');
+const { qaCompany } = require('../../lib/testData');
 
 describe('TC-013 Update company field', function () {
   let driver;
@@ -9,9 +10,8 @@ describe('TC-013 Update company field', function () {
 
   before(async function () {
     driver = await getDriver();
-    const stamp = Date.now();
-    oldName = `QA Co Old ${stamp}`;
-    newName = `QA Co New ${stamp}`;
+    oldName = qaCompany({ label: 'Old' }).name;
+    newName = qaCompany({ label: 'New' }).name;
   });
 
   it('updated company name is kept after save', async function () {

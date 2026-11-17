@@ -1,14 +1,15 @@
+// Opportunities list, record, and stage field.
+
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { firstVisible } = require('../lib/elements');
-const { openPage } = require('../lib/openPage');
+const { firstVisible, openPage } = require('../lib/visible');
 const {
   createNamedRecord,
   searchAnyField,
   firstHrefContaining,
   linkTextVisible,
   changeRecordTitle,
-} = require('../lib/recordForm');
+} = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 
 const CREATE_OPPORTUNITY_BUTTON = By.css(

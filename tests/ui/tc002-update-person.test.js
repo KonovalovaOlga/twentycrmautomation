@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaPerson } = require('../../lib/testData');
 
 describe('TC-002 Update person field', function () {
   let driver;
@@ -9,9 +10,8 @@ describe('TC-002 Update person field', function () {
 
   before(async function () {
     driver = await getDriver();
-    const stamp = Date.now();
-    oldName = `QA Upd Old ${stamp}`;
-    newName = `QA Upd New ${stamp}`;
+    oldName = qaPerson({ label: 'Old' }).fullName;
+    newName = qaPerson({ label: 'New' }).fullName;
   });
 
   it('updated name is kept after save', async function () {

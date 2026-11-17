@@ -1,13 +1,14 @@
+// Workflows: create, trigger, activate.
+
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { firstVisible, clickVisible } = require('../lib/elements');
-const { openPage } = require('../lib/openPage');
+const { firstVisible, clickVisible, openPage } = require('../lib/visible');
 const {
   searchAnyField,
   firstHrefContaining,
   linkTextVisible,
   changeRecordTitle,
-} = require('../lib/recordForm');
+} = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 
 const CREATE_WORKFLOW_BUTTON = By.css('button[aria-label="Create Workflow"]');

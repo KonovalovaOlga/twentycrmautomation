@@ -1,10 +1,11 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaMissingName } = require('../../lib/testData');
 
 describe('TC-004 Search finds no person', function () {
   let driver;
-  const missingName = `QA-no-such-person-${Date.now()}`;
+  const missingName = qaMissingName('person');
 
   before(async function () {
     driver = await getDriver();

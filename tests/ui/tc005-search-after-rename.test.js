@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaPerson } = require('../../lib/testData');
 
 describe('TC-005 Search after rename (new name)', function () {
   let driver;
@@ -9,9 +10,8 @@ describe('TC-005 Search after rename (new name)', function () {
 
   before(async function () {
     driver = await getDriver();
-    const stamp = Date.now();
-    oldName = `QA Ren Old ${stamp}`;
-    newName = `QA Ren New ${stamp}`;
+    oldName = qaPerson({ label: 'Old' }).fullName;
+    newName = qaPerson({ label: 'New' }).fullName;
     const people = new PeoplePage(driver);
     await people.createPersonWithName(oldName);
     await people.changeName(oldName, newName);

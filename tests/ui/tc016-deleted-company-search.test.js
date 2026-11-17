@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { CompaniesPage } = require('../../components/companiesPage');
+const { qaCompany } = require('../../lib/testData');
 
 describe('TC-016 Deleted company is not in search', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-016 Deleted company is not in search', function () {
 
   before(async function () {
     driver = await getDriver();
-    companyName = `QA Co Del ${Date.now()}`;
+    companyName = qaCompany({ label: 'Del' }).name;
     const companies = new CompaniesPage(driver);
     await companies.createCompanyWithName(companyName);
     await companies.deleteCompany(companyName);

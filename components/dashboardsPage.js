@@ -1,8 +1,9 @@
+// Dashboards list and a dashboard with widgets.
+
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { firstVisible } = require('../lib/elements');
-const { openPage } = require('../lib/openPage');
-const { firstHrefContaining } = require('../lib/recordForm');
+const { firstVisible, openPage } = require('../lib/visible');
+const { firstHrefContaining } = require('../lib/listActions');
 
 const CREATE_DASHBOARD_BUTTON = By.css(
   'button[aria-label="Create Dashboard"]',

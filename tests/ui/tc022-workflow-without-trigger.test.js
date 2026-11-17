@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { WorkflowsPage } = require('../../components/workflowsPage');
+const { qaWorkflow } = require('../../lib/testData');
 
 describe('TC-022 Workflow cannot be saved without a trigger', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-022 Workflow cannot be saved without a trigger', function () {
 
   before(async function () {
     driver = await getDriver();
-    workflowName = `QA Flow NoTrig ${Date.now()}`;
+    workflowName = qaWorkflow({ label: 'NoTrig' }).name;
   });
 
   it('activate is blocked while the trigger is missing', async function () {

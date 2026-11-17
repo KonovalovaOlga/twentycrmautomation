@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { CompaniesPage } = require('../../components/companiesPage');
+const { qaCompany } = require('../../lib/testData');
 
 describe('TC-014 Search finds a company', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-014 Search finds a company', function () {
 
   before(async function () {
     driver = await getDriver();
-    companyName = `QA CompanySearch ${Date.now()}`;
+    companyName = qaCompany({ label: 'Search' }).name;
     const companies = new CompaniesPage(driver);
     await companies.createCompanyWithName(companyName);
   });

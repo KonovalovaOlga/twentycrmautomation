@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaPerson } = require('../../lib/testData');
 
 describe('TC-007 Name and email after reload', function () {
   let driver;
@@ -9,9 +10,9 @@ describe('TC-007 Name and email after reload', function () {
 
   before(async function () {
     driver = await getDriver();
-    const stamp = Date.now();
-    personName = `QA Reload ${stamp}`;
-    email = `qa.reload.${stamp}@example.com`;
+    const person = qaPerson({ label: 'Reload' });
+    personName = person.fullName;
+    email = person.email;
   });
 
   it('saved name and email stay the same after page reload', async function () {

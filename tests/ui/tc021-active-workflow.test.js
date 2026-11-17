@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { WorkflowsPage } = require('../../components/workflowsPage');
+const { qaWorkflow } = require('../../lib/testData');
 
 describe('TC-021 Active workflow status', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-021 Active workflow status', function () {
 
   before(async function () {
     driver = await getDriver();
-    workflowName = `QA Flow ${Date.now()}`;
+    workflowName = qaWorkflow().name;
   });
 
   it('workflow shows as active after it is turned on', async function () {

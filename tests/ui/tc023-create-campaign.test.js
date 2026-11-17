@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { CampaignsPage } = require('../../components/campaignsPage');
+const { qaCampaign } = require('../../lib/testData');
 
 describe('TC-023 Create campaign', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-023 Create campaign', function () {
 
   before(async function () {
     driver = await getDriver();
-    campaignName = `QA Camp ${Date.now()}`;
+    campaignName = qaCampaign().name;
   });
 
   it('new campaign appears in the Campaigns list after save', async function () {

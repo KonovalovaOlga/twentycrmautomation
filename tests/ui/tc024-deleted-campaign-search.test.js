@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { CampaignsPage } = require('../../components/campaignsPage');
+const { qaCampaign } = require('../../lib/testData');
 
 describe('TC-024 Deleted campaign is not in search', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-024 Deleted campaign is not in search', function () {
 
   before(async function () {
     driver = await getDriver();
-    campaignName = `QA Camp Del ${Date.now()}`;
+    campaignName = qaCampaign({ label: 'Del' }).name;
     const campaigns = new CampaignsPage(driver);
     await campaigns.createCampaignWithName(campaignName);
     await campaigns.deleteCampaign(campaignName);

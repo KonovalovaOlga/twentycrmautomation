@@ -1,8 +1,9 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
 const { CompaniesPage } = require('../../components/companiesPage');
-const { deleteAllQaRecords } = require('../../lib/cleanup');
+const { deleteAllQaRecords } = require('../../lib/deleteQaRecords');
+const { QA_PREFIX } = require('../../lib/testData');
 
 describe('Cleanup QA test data', function () {
   this.timeout(300000);
@@ -19,16 +20,16 @@ describe('Cleanup QA test data', function () {
 
     const people = new PeoplePage(driver);
     await people.open();
-    await people.search('QA Person');
+    await people.search(QA_PREFIX.person);
     assert.equal(await people.visibleRowCount(), 0);
 
     const companies = new CompaniesPage(driver);
     await companies.open();
-    await companies.search('QA Company');
+    await companies.search(QA_PREFIX.company);
     assert.equal(
-      await companies.companyIsVisible('QA Company'),
+      await companies.companyIsVisible(QA_PREFIX.company),
       false,
-      'Expected no QA Company rows after cleanup',
+      `Expected no ${QA_PREFIX.company} rows after cleanup`,
     );
 
     assert.ok(total >= 0, `Cleanup finished (${JSON.stringify(deleted)})`);

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { OpportunitiesPage } = require('../../components/opportunitiesPage');
+const { qaOpportunity } = require('../../lib/testData');
 
 describe('TC-017 Opportunity stage change', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-017 Opportunity stage change', function () {
 
   before(async function () {
     driver = await getDriver();
-    opportunityName = `QA Opp Stage ${Date.now()}`;
+    opportunityName = qaOpportunity({ label: 'Stage' }).name;
   });
 
   it('changed stage is shown on the opportunity record', async function () {

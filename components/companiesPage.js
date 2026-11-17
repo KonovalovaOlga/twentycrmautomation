@@ -1,6 +1,8 @@
+// Companies list and company record.
+
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { openPage } = require('../lib/openPage');
+const { openPage } = require('../lib/visible');
 const {
   createNamedRecord,
   searchAnyField,
@@ -8,7 +10,7 @@ const {
   visibleRowCount,
   firstRowIdContaining,
   changeRecordTitle,
-} = require('../lib/recordForm');
+} = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 
 const CREATE_COMPANY_BUTTON = By.css('button[aria-label="Create Company"]');
@@ -40,6 +42,7 @@ class CompaniesPage {
     return pageHasText(this.driver, name);
   }
 
+  // Visible table rows only (hidden DOM rows do not count).
   async visibleRowCount() {
     return visibleRowCount(this.driver);
   }

@@ -1,7 +1,8 @@
+// Buttons and fields on the People list and person record.
+
 const { By, Key, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { firstVisible, clickVisible } = require('../lib/elements');
-const { openPage } = require('../lib/openPage');
+const { firstVisible, clickVisible, openPage } = require('../lib/visible');
 const {
   createNamedRecord,
   openCreateForm,
@@ -13,7 +14,7 @@ const {
   pageHasText,
   visibleRowCount,
   firstRowIdContaining,
-} = require('../lib/recordForm');
+} = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 
 const CREATE_PERSON_BUTTON = By.css('button[aria-label="Create Person"]');
@@ -59,6 +60,8 @@ class PeoplePage {
     await submitCreateForm(this.driver);
   }
 
+  // Click Create but do not wait for the form to close.
+  // Duplicate-email error keeps the form open.
   async submitCreateAttempt() {
     await clickCreateFormSubmit(this.driver);
   }
@@ -71,6 +74,7 @@ class PeoplePage {
     return pageHasText(this.driver, fullName);
   }
 
+  // Visible table rows only (hidden DOM rows do not count).
   async visibleRowCount() {
     return visibleRowCount(this.driver);
   }

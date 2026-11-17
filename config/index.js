@@ -1,3 +1,5 @@
+// Reads .env. Secrets stay there, not in the tests.
+
 require('dotenv').config();
 
 const BASE_URL = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -16,5 +18,6 @@ module.exports = {
   BASE_URL,
   TWENTY_EMAIL: process.env.TWENTY_EMAIL,
   TWENTY_PASSWORD: process.env.TWENTY_PASSWORD,
+  TWENTY_API_KEY: process.env.TWENTY_API_KEY,
   requireEnv,
 };
