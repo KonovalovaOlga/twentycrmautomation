@@ -1,7 +1,8 @@
+// Campaigns list. URL is /objects/messageCampaigns (not /campaigns).
+
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { clickVisible } = require('../lib/elements');
-const { openPage } = require('../lib/openPage');
+const { clickVisible, openPage } = require('../lib/visible');
 const {
   searchAnyField,
   firstHrefContaining,
@@ -9,7 +10,7 @@ const {
   pageHasText,
   visibleRowCount,
   changeRecordTitle,
-} = require('../lib/recordForm');
+} = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 
 const CREATE_CAMPAIGN_BUTTON = By.css('button[aria-label="Create Campaign"]');
@@ -42,6 +43,7 @@ class CampaignsPage {
     return linkTextVisible(this.driver, name);
   }
 
+  // Visible table rows only (hidden DOM rows do not count).
   async visibleRowCount() {
     return visibleRowCount(this.driver);
   }

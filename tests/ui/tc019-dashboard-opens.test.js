@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { DashboardsPage } = require('../../components/dashboardsPage');
 
 describe('TC-019 Dashboard opens', function () {

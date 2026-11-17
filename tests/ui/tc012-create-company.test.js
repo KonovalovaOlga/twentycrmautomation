@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { CompaniesPage } = require('../../components/companiesPage');
+const { qaCompany } = require('../../lib/testData');
 
 describe('TC-012 Create company', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-012 Create company', function () {
 
   before(async function () {
     driver = await getDriver();
-    companyName = `QA Company ${Date.now()}`;
+    companyName = qaCompany().name;
   });
 
   it('new company appears in the Companies list after save', async function () {

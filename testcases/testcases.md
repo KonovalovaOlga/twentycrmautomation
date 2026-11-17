@@ -29,6 +29,8 @@
 | TC-023 | Campaigns | Create with unique name in list |
 | TC-024 | Campaigns | Deleted campaign not in search |
 
+API cases live in a separate file: [api-testcases.md](api-testcases.md).
+
 ## People
 
 TC-001: Twenty CRM > People list > New person is shown in the list after save

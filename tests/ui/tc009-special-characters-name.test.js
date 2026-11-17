@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaPerson } = require('../../lib/testData');
 
 describe('TC-009 Special characters in name', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-009 Special characters in name', function () {
 
   before(async function () {
     driver = await getDriver();
-    personName = `QA Nick ${Date.now()} "test" <ok>`;
+    personName = qaPerson({ specialChars: true }).fullName;
   });
 
   it('name with quotes and angle brackets is shown as plain text', async function () {

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaPerson } = require('../../lib/testData');
 
 describe('TC-003 Search finds a person', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-003 Search finds a person', function () {
 
   before(async function () {
     driver = await getDriver();
-    personName = `QA SearchHit ${Date.now()}`;
+    personName = qaPerson({ label: 'Search' }).fullName;
     const people = new PeoplePage(driver);
     await people.createPersonWithName(personName);
   });

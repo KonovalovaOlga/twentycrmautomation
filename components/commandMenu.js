@@ -1,5 +1,7 @@
+// Top-right Command Menu (search + Delete Person / Company / …).
+
 const { By, Key } = require('selenium-webdriver');
-const { clickVisible, firstVisible } = require('../lib/elements');
+const { clickVisible, firstVisible } = require('../lib/visible');
 
 const COMMAND_MENU_BUTTON = By.css('button[aria-label="Command Menu"]');
 const COMMAND_SEARCH_INPUT = By.css(

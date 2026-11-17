@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
+const { qaPerson } = require('../../lib/testData');
 
 describe('TC-001 Create person', function () {
   let driver;
@@ -8,7 +9,7 @@ describe('TC-001 Create person', function () {
 
   before(async function () {
     driver = await getDriver();
-    personName = `QA Person ${Date.now()}`;
+    personName = qaPerson().fullName;
   });
 
   it('new person appears in the People list after save', async function () {

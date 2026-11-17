@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
-const { getDriver } = require('../../lib/session');
+const { getDriver } = require('../../lib/browser');
 const { OpportunitiesPage } = require('../../components/opportunitiesPage');
+const { qaOpportunity } = require('../../lib/testData');
 
 describe('TC-018 Search after opportunity rename (old name)', function () {
   let driver;
@@ -9,9 +10,8 @@ describe('TC-018 Search after opportunity rename (old name)', function () {
 
   before(async function () {
     driver = await getDriver();
-    const stamp = Date.now();
-    oldName = `QA Opp Old ${stamp}`;
-    newName = `QA Opp New ${stamp}`;
+    oldName = qaOpportunity({ label: 'Old' }).name;
+    newName = qaOpportunity({ label: 'New' }).name;
     const opportunities = new OpportunitiesPage(driver);
     await opportunities.createOpportunityWithName(oldName);
     await opportunities.changeName(oldName, newName);

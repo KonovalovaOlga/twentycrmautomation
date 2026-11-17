@@ -1,6 +1,8 @@
+// Welcome screen: Continue → email → password → Sign in.
+
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL, TWENTY_EMAIL, TWENTY_PASSWORD } = require('../config');
-const { firstVisible } = require('../lib/elements');
+const { firstVisible } = require('../lib/visible');
 
 const CREATE_PERSON_BUTTON = By.css('button[aria-label="Create Person"]');
 const EMAIL_INPUT = By.css('input[placeholder="Email"], input[type="email"]');
