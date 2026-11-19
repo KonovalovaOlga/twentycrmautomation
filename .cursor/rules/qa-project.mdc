@@ -19,7 +19,7 @@ Node.js **JavaScript** project: **Selenium WebDriver** (UI), **Mocha** (runner),
 
 - No real customer data or production credentials in the repo.
 - Use factories or API setup with unique names; load URLs and secrets from env (see `.env.example`).
-- Keep reports and artifacts out of git (`reports/`, `test-results/`).
+- Keep generated artifacts out of git (`test-results/`). Other files under `reports/` stay ignored except `reports/report.md` and `reports/report.log`. If that run is more than 10 days old, delete both files (`npm run prune:report`). Tests do not call the prune script.
 
 ## Code structure (MVP)
 

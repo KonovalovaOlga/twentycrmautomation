@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { peopleApi, companiesApi } = require('../../lib/twentyApi');
 const { qaPerson, qaCompany, personApiBody } = require('../../lib/testData');
 
-describe('API-016 Filter by deleted company', function () {
+describe('API-015 Filter by deleted company', function () {
   const companyName = qaCompany({ label: 'FiltDel' }).name;
   let companyId;
   let personId;
@@ -48,5 +48,13 @@ describe('API-016 Filter by deleted company', function () {
       `Expected filter after company DELETE 200, got ${afterDelete.status}`,
     );
     assert.equal(afterDelete.records.length, 0, 'Expected an empty people list for the deleted company');
+
+    const personAfter = await peopleApi.get(personId, {
+      depth: 0,
+      fields: 'id,name,company',
+    });
+    assert.equal(personAfter.status, 200, `Expected person GET 200, got ${personAfter.status}`);
+    assert.equal(personAfter.record.id, personId);
+    assert.equal(personAfter.record.companyId, null);
   });
 });

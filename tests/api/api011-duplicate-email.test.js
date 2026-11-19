@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { peopleApi } = require('../../lib/twentyApi');
 const { qaPerson, personApiBody } = require('../../lib/testData');
 
-describe('API-012 Duplicate email', function () {
+describe('API-011 Duplicate email', function () {
   const first = qaPerson({ label: 'Dup' });
   const second = qaPerson({ label: 'Dup Other', email: first.email });
   let firstId;
@@ -19,8 +19,9 @@ describe('API-012 Duplicate email', function () {
     firstId = created.record.id;
 
     const duplicate = await peopleApi.create(personApiBody(second));
-    assert.equal(duplicate.status, 400, `Expected 400 for duplicate email, got ${duplicate.status}`);
     secondId = duplicate.record && duplicate.record.id;
+    assert.equal(duplicate.status, 400, `Expected 400 for duplicate email, got ${duplicate.status}`);
+    assert.equal(duplicate.record, null, 'Expected no person id on the 400 body');
 
     const listed = await peopleApi.list({
       fields: 'id,emails',

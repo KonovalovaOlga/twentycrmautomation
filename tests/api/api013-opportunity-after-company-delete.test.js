@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { companiesApi, opportunitiesApi } = require('../../lib/twentyApi');
 const { qaCompany, qaOpportunity } = require('../../lib/testData');
 
-describe('API-014 Opportunity remains after company delete', function () {
+describe('API-013 Opportunity remains after company delete', function () {
   const companyName = qaCompany({ label: 'OppRemain' }).name;
   const opportunityName = qaOpportunity({ label: 'OppRemain' }).name;
   let companyId;

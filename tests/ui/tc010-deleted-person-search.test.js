@@ -15,6 +15,11 @@ describe('TC-010 Deleted person is not in search', function () {
     await people.deletePerson(personName);
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(personName);
+  });
+
   it('People search does not find a deleted person', async function () {
     const people = new PeoplePage(driver);
     await people.open();

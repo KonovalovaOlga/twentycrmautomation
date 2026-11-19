@@ -12,6 +12,11 @@ describe('TC-009 Special characters in name', function () {
     personName = qaPerson({ specialChars: true }).fullName;
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(personName);
+  });
+
   it('name with quotes and angle brackets is shown as plain text', async function () {
     const people = new PeoplePage(driver);
     await people.createPersonWithName(personName);

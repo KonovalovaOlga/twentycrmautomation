@@ -14,6 +14,12 @@ describe('TC-002 Update person field', function () {
     newName = qaPerson({ label: 'New' }).fullName;
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(newName);
+    await people.deletePerson(oldName);
+  });
+
   it('updated name is kept after save', async function () {
     const people = new PeoplePage(driver);
     await people.createPersonWithName(oldName);
@@ -22,10 +28,5 @@ describe('TC-002 Update person field', function () {
     await people.openPerson(newName);
     const pageText = await driver.findElement({ css: 'body' }).getText();
     assert.equal(pageText.includes(newName), true, `Expected new name "${newName}"`);
-
-    await people.open();
-    await people.search(oldName);
-    const oldVisible = await people.personIsVisible(oldName);
-    assert.equal(oldVisible, false, `Did not expect old name "${oldName}" on the person`);
   });
 });

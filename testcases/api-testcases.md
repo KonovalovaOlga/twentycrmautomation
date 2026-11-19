@@ -8,12 +8,57 @@ We do **not** invent endpoints. Twenty generates Core REST from the workspace sc
 
 - Docs: [APIs](https://docs.twenty.com/developers/extend/api)
 - Local base: same `BASE_URL` as UI (`http://localhost:3000`)
-- Core REST: `/rest/` — people, companies, opportunities
+- Core REST: `/rest/` — people, companies, opportunities. OpenAPI path keys are `/people`, `/companies`, `/opportunities`, `/batch/people` (call them under `/rest/`)
 - Auth: header `Authorization: Bearer <API key>`
 - Key: Twenty **Settings → Developers → API → Create key**. Shown once. Put only in `.env` as `TWENTY_API_KEY`
-- Field names: workspace OpenAPI after the key exists (`/rest/open-api/core`). Do not guess payloads.
+- Field names: workspace OpenAPI after the key exists (`/rest/open-api/core`)
 
 Playground for the same API: Settings → Developers → API.
+
+Statuses used below were confirmed on this local instance (OpenAPI plus calls): POST create **201**, GET **200**, DELETE **200**, missing `Authorization` **403**, garbage key **401**, missing person GET **404**, unknown `fields` **400**, duplicate email **400**.
+
+## QA data
+
+Use the same prefixes as UI (`lib/testData.js`): `QA Person`, `QA Company`, `QA Opp`. Give every name and email a unique suffix for this run. Person email is `qa.person.{suffix}@example.com`. Cleanup deletes by returned `id`; leftover UI cleanup also matches those prefixes.
+
+## Request bodies
+
+Cases below say **Person body**, **Company body**, or **Opportunity body**. Substitute a unique `{suffix}` (and `{label}` when the case creates more than one record of the same type).
+
+**Person body** (`POST /rest/people`, and each item in `POST /rest/batch/people`):
+
+```json
+{
+  "name": {
+    "firstName": "QA Person",
+    "lastName": "{label} {suffix}"
+  },
+  "emails": {
+    "primaryEmail": "qa.person.{suffix}@example.com"
+  }
+}
+```
+
+When the case links a company, add `"companyId": "{companyId}"` to that Person body.
+
+**Company body** (`POST /rest/companies`):
+
+```json
+{
+  "name": "QA Company {label} {suffix}"
+}
+```
+
+**Opportunity body** (`POST /rest/opportunities`):
+
+```json
+{
+  "name": "QA Opp {label} {suffix}",
+  "stage": "NEW"
+}
+```
+
+When the case links a company, add `"companyId": "{companyId}"` to that Opportunity body.
 
 ## Coverage overview
 
@@ -29,14 +74,15 @@ Playground for the same API: Settings → Developers → API.
 | API-008 | `fields` returns only requested data |
 | API-009 | Person–company: `depth=0` vs `depth=1` |
 | API-010 | Batch create two people in one call |
-| API-011 | Batch of 61 people is one complete write (docs say max 60) |
-| API-012 | Duplicate email is rejected |
-| API-013 | DELETE then GET by id does not return the person |
-| API-014 | Opportunity remains after its company is deleted |
-| API-015 | Person remains and loses the company link when the company is deleted |
-| API-016 | Filter by a deleted company returns no people |
+| API-011 | Duplicate email is rejected |
+| API-012 | DELETE then GET by id does not return the person |
+| API-013 | Opportunity remains after its company is deleted |
+| API-014 | Person remains and loses the company link when the company is deleted |
+| API-015 | Filter by a deleted company returns no live people |
 
-Exact status codes and field shapes are confirmed on the local instance against OpenAPI. Tests that create records delete them afterwards.
+## Cleanup
+
+Cases that create records must delete them by id even if a check fails. Delete people before companies when both exist. If company DELETE already succeeded, only delete leftover people or opportunities.
 
 ## Create and read
 
@@ -44,43 +90,40 @@ API-001: Twenty CRM > People > POST creates a person and GET returns the same da
 
 **Steps to reproduce**
 
-1. POST `/rest/people` with a unique QA name (and other required fields from OpenAPI)
-2. Check the create response status and the returned `id`
-3. GET `/rest/people/{id}`
-4. Compare GET fields with the POST body (name, and email if sent)
-5. Delete the person
+1. `POST /rest/people` with a **Person body**
+2. Check the status and keep `id`
+3. `GET /rest/people/{id}?fields=id,name,emails`
+4. Compare GET `name` and `emails.primaryEmail` with the POST body
 
 **Expected result**
 
-POST succeeds (201 or 200 — confirm locally). GET is **200**. The person `id` is stable. Name (and email if we sent it) match the request, in the shape documented for Person.
+POST is **201**. GET is **200**. The `id` is unchanged. Name and primary email match the request.
 
 API-002: Twenty CRM > Companies > POST creates a company and GET returns the same data
 
 **Steps to reproduce**
 
-1. POST `/rest/companies` with a unique QA company name (required fields from OpenAPI)
-2. Check the create response status and the returned `id`
-3. GET `/rest/companies/{id}`
-4. Compare GET fields with the POST body
-5. Delete the company
+1. `POST /rest/companies` with a **Company body**
+2. Check the status and keep `id`
+3. `GET /rest/companies/{id}?fields=id,name`
+4. Compare GET `name` with the POST body
 
 **Expected result**
 
-POST succeeds. GET is **200**. The company `id` is stable. Name matches the request, in the shape documented for Company.
+POST is **201**. GET is **200**. The `id` is unchanged. Name matches the request.
 
 API-003: Twenty CRM > Opportunities > POST creates an opportunity and GET returns the same data
 
 **Steps to reproduce**
 
-1. POST `/rest/opportunities` with a unique QA name (required fields from OpenAPI, including stage if it is required)
-2. Check the create response status and the returned `id`
-3. GET `/rest/opportunities/{id}`
-4. Compare GET fields with the POST body (name, stage if sent)
-5. Delete the opportunity
+1. `POST /rest/opportunities` with an **Opportunity body**
+2. Check the status and keep `id`
+3. `GET /rest/opportunities/{id}?fields=id,name,stage`
+4. Compare GET `name` and `stage` with the POST body
 
 **Expected result**
 
-POST succeeds. GET is **200**. The opportunity `id` is stable. Name (and stage if we sent it) match the request, in the shape documented for Opportunity.
+POST is **201**. GET is **200**. The `id` is unchanged. Name and stage match the request.
 
 ## Auth and errors
 
@@ -93,7 +136,7 @@ API-004: Twenty CRM > Core REST > Request without an API key is rejected
 
 **Expected result**
 
-Status **403** on this local instance (missing header). No person list in the body.
+Status **403**. No person list in the body.
 
 API-005: Twenty CRM > Core REST > Request with a garbage API key is rejected
 
@@ -126,7 +169,7 @@ API-007: Twenty CRM > People list > Unknown name in `fields` is rejected
 
 **Expected result**
 
-Status **400**. Docs: unknown fields, or fields the role cannot read, return 400.
+Status **400**.
 
 ## Contract and relations
 
@@ -134,29 +177,26 @@ API-008: Twenty CRM > People list > `fields` returns only the requested fields
 
 **Steps to reproduce**
 
-1. Create a QA person (needed so the list is not empty)
-2. Send `GET /rest/people?fields=id,name`
+1. `POST /rest/people` with a **Person body**
+2. `GET /rest/people?fields=id,name&filter=id[eq]:"{id}"`
 3. Pick that person in the response
-4. Delete the QA person
 
 **Expected result**
 
-Status **200**. Each row has `id` and `name`. Extra business fields such as emails are **not** in the row (`id` is always returned per docs).
+Status **200**. That person’s object keys are only `id` and `name`. `emails` is not present.
 
 API-009: Twenty CRM > Person > Company relation at `depth=0` vs `depth=1`
 
 **Steps to reproduce**
 
-1. Create a QA company
-2. Create a QA person linked to that company (`companyId` or the field from OpenAPI)
-3. `GET /rest/people/{id}?depth=0`
-4. `GET /rest/people/{id}?depth=1` (include the company field in `fields` if required)
-5. Delete the person, then the company
+1. `POST /rest/companies` with a **Company body**; keep `companyId`
+2. `POST /rest/people` with a **Person body** plus that `companyId`
+3. `GET /rest/people/{id}?depth=0&fields=id,name,company`
+4. `GET /rest/people/{id}?depth=1&fields=id,name,company`
 
 **Expected result**
 
-`depth=0`: join column (`companyId`) is present, nested company object is not.  
-`depth=1`: company relation is expanded and the linked company id/name match what we created.
+Both GETs are **200**. At `depth=0`, `companyId` equals the created company id and nested `company` is absent. At `depth=1`, `company.id` and `company.name` match the company you created.
 
 ## Batch and uniqueness
 
@@ -164,103 +204,88 @@ API-010: Twenty CRM > People > Batch create writes both records
 
 **Steps to reproduce**
 
-1. Send one batch create with **two** QA people (different names)
-2. `GET` each returned id
-3. Delete both people
+1. `POST /rest/batch/people` with a JSON array of two **Person bodies** (different unique `lastName` and `primaryEmail`)
+2. Check status and both returned ids
+3. `GET /rest/people/{id}?fields=id,name` for each id
 
 **Expected result**
 
-Batch status is success (201 or 200 — confirm locally). Both ids exist on GET. Names match the request.
+POST is **201**. Both GET calls are **200**. Names match the request.
 
-API-011: Twenty CRM > People > Batch of 61 people is one complete write
+API-011: Twenty CRM > People > Second person with the same email is rejected
 
 **Steps to reproduce**
 
-1. Send one batch create with **61** QA people (docs list a max of 60 per call)
-2. Check status and how many records came back
-3. Delete every id from the response
+1. `POST /rest/people` with a **Person body**
+2. `POST /rest/people` with a **Person body** that has a different `lastName` and the **same** `emails.primaryEmail`
+3. Check the second status
+4. `GET /rest/people?filter=emails.primaryEmail[eq]:"{email}"&fields=id,emails`
 
 **Expected result**
 
-On this local instance the call is **201** and returns **61** people (not a partial batch). Docs still say max 60 — the test records the real behavior.
-
-API-012: Twenty CRM > People > Second person with the same email is rejected
-
-**Steps to reproduce**
-
-1. POST a QA person with a unique email
-2. POST a **second** person with a different name and the **same** email
-3. Check the second response
-4. GET/filter people by that email
-5. Delete the first person (and the second if it was created)
-
-**Expected result**
-
-Second POST is an error (not 2xx). Only **one** person has that email.
+First POST is **201**. Second POST is **400** and does not return a new person `id`. The filter GET is **200** and returns exactly one person (the first id).
 
 ## Delete
 
-API-013: Twenty CRM > People > GET by id after DELETE does not return the person
+API-012: Twenty CRM > People > GET by id after DELETE does not return the person
 
 **Steps to reproduce**
 
-1. POST a QA person and keep the id
-2. DELETE `/rest/people/{id}`
-3. GET `/rest/people/{id}`
+1. `POST /rest/people` with a **Person body**; keep the id
+2. `DELETE /rest/people/{id}`
+3. `GET /rest/people/{id}`
 
 **Expected result**
 
-DELETE succeeds. GET after delete is **404** (or the person is marked deleted and not returned as a live record — confirm on local Core REST; do not assume UI trash behavior).
+DELETE is **200**. GET is **404**. The body is an error, not a person.
 
-API-014: Twenty CRM > Opportunities > An opportunity remains after its company is deleted
+API-013: Twenty CRM > Opportunities > An opportunity remains after its company is deleted
 
 **Steps to reproduce**
 
-1. Create a QA company and a QA opportunity linked to it.
-2. Get the opportunity by ID and confirm it is linked to the company.
-3. Delete the company by ID.
-4. Get the opportunity by the same ID.
+1. `POST /rest/companies` with a **Company body**; keep `companyId`
+2. `POST /rest/opportunities` with an **Opportunity body** plus that `companyId`
+3. `GET /rest/opportunities/{id}?depth=0&fields=id,name,company` and confirm `companyId`
+4. `DELETE /rest/companies/{companyId}`
+5. `GET /rest/opportunities/{id}?fields=id,name`
 
 **Expected result**
 
-The company DELETE succeeds. The opportunity GET returns `200` and the same ID.
+Company DELETE is **200**. Opportunity GET is **200** with the same id. This case does not check `companyId` after the delete (that check is API-014 for people).
 
-**Cleanup**
-
-Delete the QA opportunity and the QA company if either still exists.
-
-API-015: Twenty CRM > People > A person remains and loses the company link when the company is deleted
+API-014: Twenty CRM > People > A person remains and loses the company link when the company is deleted
 
 **Steps to reproduce**
 
-1. Create a QA company and a QA person linked to it.
-2. Get the person by ID and confirm the company link.
-3. Delete the company by ID.
-4. Get the person by the same ID.
+1. `POST /rest/companies` with a **Company body**; keep `companyId`
+2. `POST /rest/people` with a **Person body** plus that `companyId`
+3. `GET /rest/people/{id}?depth=0&fields=id,name,company` and confirm `companyId`
+4. `DELETE /rest/companies/{companyId}`
+5. `GET /rest/people/{id}?depth=0&fields=id,name,company`
 
 **Expected result**
 
-The company DELETE succeeds. The person GET returns `200` and the same ID. The person has no company link.
+Company DELETE is **200**. Person GET is **200** with the same id. `companyId` is `null`.
 
-**Cleanup**
-
-Delete the QA person and the QA company if either still exists.
-
-API-016: Twenty CRM > People list > Filtering by a deleted company returns no people
+API-015: Twenty CRM > People list > Filtering by a deleted company returns no live people
 
 **Steps to reproduce**
 
-1. Create a QA company and a QA person linked to it.
-2. Filter the people list by the company ID. Confirm the QA person is in the results.
-3. Delete the company by ID.
-4. Repeat the same filter request.
+1. `POST /rest/companies` with a **Company body**; keep `companyId`
+2. `POST /rest/people` with a **Person body** plus that `companyId`; keep person `id`
+3. `GET /rest/people?filter=companyId[eq]:"{companyId}"&fields=id,name` and confirm the person is in the list
+4. `DELETE /rest/companies/{companyId}`
+5. Repeat the same filter GET
+6. `GET /rest/people/{id}?depth=0&fields=id,name,company`
 
 **Expected result**
 
-The company DELETE succeeds. The repeated filter request returns `200` and an empty list.
+Company DELETE is **200**. The second filter GET is **200** and the list is empty. Person GET is **200**: the person still exists and `companyId` is `null`.
 
-**Cleanup**
+## Notes
 
-Delete the QA person and the QA company if either still exists.
+Person and opportunity `company` use join `companyId`. Local OpenAPI includes `companyId` on Person and Opportunity. If company DELETE is not 200, do not treat an empty people filter as proof the person was unlinked.
 
-Note (API-014–016): Standard person and opportunity `company` uses `onDelete` SET_NULL (`companyId`) — **Verify locally** on `/rest/open-api/core`. CASCADE would delete the linked records. RESTRICT would reject company DELETE. For API-016, an empty filter and a missing person means the person was deleted, not unlinked.
+- **Verify locally:** OpenAPI for `GET /people/{id}` lists **200, 400, 401**. This workspace returns **404** for a missing id (API-006 / API-012).
+- **Verify locally:** OpenAPI for `GET /people` lists **401** for auth errors. This workspace returns **403** with no `Authorization` header and **401** with a garbage key.
+- **Verify locally:** whether opportunity `companyId` is also `null` after company DELETE. API-013 only requires the opportunity to remain.

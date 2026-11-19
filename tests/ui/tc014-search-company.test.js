@@ -14,6 +14,11 @@ describe('TC-014 Search finds a company', function () {
     await companies.createCompanyWithName(companyName);
   });
 
+  after(async function () {
+    const companies = new CompaniesPage(driver);
+    await companies.deleteCompany(companyName);
+  });
+
   it('Companies search returns a company that exists', async function () {
     const companies = new CompaniesPage(driver);
     await companies.open();

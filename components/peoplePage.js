@@ -2,7 +2,7 @@
 
 const { By, Key, until } = require('selenium-webdriver');
 const { BASE_URL } = require('../config');
-const { firstVisible, clickVisible, openPage } = require('../lib/visible');
+const { firstVisible, firstDisplayedWithText, clickVisible, openPage } = require('../lib/visible');
 const {
   createNamedRecord,
   openCreateForm,
@@ -20,6 +20,19 @@ const { CommandMenu } = require('./commandMenu');
 const CREATE_PERSON_BUTTON = By.css('button[aria-label="Create Person"]');
 const FIRST_NAME_INPUT = By.css('input[placeholder*="irst name"]');
 const LAST_NAME_INPUT = By.css('input[placeholder*="ast name"]');
+const COMPANY_FIELD_VALUE = By.css(
+  '[data-testid="record-fields-widget"] [id$="-company"]',
+);
+const CREATE_FORM_COMPANY_SELECT = By.xpath(
+  '//*[@data-testid="record-creation-form-create-button"]/ancestor::*[.//*[normalize-space()="Company"]][1]//*[normalize-space()="Company"]/following::*[normalize-space()="Select"][1]',
+);
+const PICKER_OPTION = By.css('[role="listbox"] [role="option"]');
+const PICKER_SEARCH = By.xpath(
+  '//*[@role="listbox"]/ancestor::*[.//input[@placeholder="Search"]][1]//input[@placeholder="Search"]',
+);
+const COMPANY_FIELD_EDIT = By.css(
+  '[data-testid="record-fields-widget"] [id$="-company"] button[aria-label="Edit field"]',
+);
 
 class PeoplePage {
   constructor(driver) {
@@ -40,7 +53,10 @@ class PeoplePage {
     );
     try {
       await this.driver.wait(async () => pageHasText(this.driver, fullName), 8000);
-    } catch {
+    } catch (error) {
+      if (error.name !== 'TimeoutError') {
+        throw error;
+      }
       await this.open();
     }
   }
@@ -96,7 +112,9 @@ class PeoplePage {
   async openNameEditor(oldName) {
     const nameLabel = await firstVisible(
       this.driver,
-      By.xpath(`//*[normalize-space()=${JSON.stringify(oldName)}]`),
+      By.xpath(
+        `//*[@data-testid="top-bar-title"]//*[normalize-space()=${JSON.stringify(oldName)}]`,
+      ),
       15000,
     );
     await this.driver.actions().doubleClick(nameLabel).perform();
@@ -127,7 +145,9 @@ class PeoplePage {
     await this.replaceVisibleNameFields(newName);
     await this.driver.wait(async () => {
       const labels = await this.driver.findElements(
-        By.xpath(`//*[normalize-space()=${JSON.stringify(newName)}]`),
+        By.xpath(
+          `//*[@data-testid="top-bar-title"]//*[normalize-space()=${JSON.stringify(newName)}]`,
+        ),
       );
       for (const label of labels) {
         if (await label.isDisplayed()) {
@@ -139,29 +159,41 @@ class PeoplePage {
   }
 
   async deletePerson(name) {
-    await this.openPerson(name);
+    if (!name) {
+      return;
+    }
+    await this.open();
+    await this.search(name);
+    if (!(await this.personIsVisible(name))) {
+      return;
+    }
+    const recordId = await firstRowIdContaining(this.driver, name);
+    if (!recordId) {
+      return;
+    }
+    await this.driver.get(`${BASE_URL}/object/person/${recordId}`);
+    await this.driver.wait(until.urlContains('/object/person/'), 15000);
     const menu = new CommandMenu(this.driver);
-    await menu.deleteCurrentRecord('Delete Person');
+    try {
+      await menu.deleteCurrentRecord('Delete Person');
+    } catch {
+      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+    }
   }
 
   async selectCompanyInCreateForm(companyName) {
     const select = await firstVisible(
       this.driver,
-      By.xpath(
-        "//*[normalize-space()='Company']/following::*[normalize-space()='Select'][1]",
-      ),
+      CREATE_FORM_COMPANY_SELECT,
       10000,
     );
     await select.click();
-    const search = await firstVisible(
-      this.driver,
-      By.css('input[placeholder="Search"]'),
-      8000,
-    );
+    const search = await firstVisible(this.driver, PICKER_SEARCH, 8000);
     await search.sendKeys(companyName);
-    const option = await firstVisible(
+    const option = await firstDisplayedWithText(
       this.driver,
-      By.xpath(`//*[normalize-space()=${JSON.stringify(companyName)}]`),
+      PICKER_OPTION,
+      companyName,
       8000,
     );
     await option.click();
@@ -175,33 +207,40 @@ class PeoplePage {
     await this.submitCreate();
     try {
       await this.driver.wait(async () => pageHasText(this.driver, fullName), 8000);
-    } catch {
+    } catch (error) {
+      if (error.name !== 'TimeoutError') {
+        throw error;
+      }
       await this.open();
     }
   }
 
-  async personShowsCompany(companyName) {
-    const body = await this.driver.findElement(By.css('body')).getText();
-    return body.includes(companyName);
+  async waitForCompanyField() {
+    await firstVisible(this.driver, COMPANY_FIELD_VALUE, 15000);
+  }
+
+  async companyFieldShows(companyName) {
+    const field = await firstVisible(this.driver, COMPANY_FIELD_VALUE, 15000);
+    const text = await field.getText();
+    return text.includes(companyName);
   }
 
   async unlinkCompany(companyName) {
-    const chip = await firstVisible(
-      this.driver,
-      By.xpath(`//span[contains(., ${JSON.stringify(companyName)})]`),
-      10000,
+    const field = await firstVisible(this.driver, COMPANY_FIELD_VALUE, 10000);
+    const chip = await field.findElement(
+      By.xpath(`.//*[contains(normalize-space(), ${JSON.stringify(companyName)})]`),
     );
     await this.driver.actions().move({ origin: chip }).perform();
-    await clickVisible(this.driver, By.css('button[aria-label="Edit field"]'), 8000);
-    const noCompany = await firstVisible(
+    await clickVisible(this.driver, COMPANY_FIELD_EDIT, 8000);
+    const noCompany = await firstDisplayedWithText(
       this.driver,
-      By.xpath("//*[normalize-space()='No Company']"),
+      PICKER_OPTION,
+      'No Company',
       8000,
     );
     await noCompany.click();
     await this.driver.wait(async () => {
-      const body = await this.driver.findElement(By.css('body')).getText();
-      return !body.includes(companyName);
+      return !(await this.companyFieldShows(companyName));
     }, 15000);
   }
 }

@@ -1,5 +1,5 @@
 ---
-name: testcases-create
+name: testcases-guide
 description: Proposes high-priority UI and HTTP API test cases for Twenty CRM.
 ---
 
@@ -7,7 +7,7 @@ description: Proposes high-priority UI and HTTP API test cases for Twenty CRM.
 
 ## When to use
 
-Use this skill when I invoke `/testcases-create` or ask for test cases for Twenty CRM. If the feature or the test type (UI or API) is unclear, ask before drafting.
+Use this skill when I invoke `/testcases-guide` or ask for test cases for Twenty CRM. If the feature or the test type (UI or API) is unclear, ask before drafting.
 
 ## Choose cases
 

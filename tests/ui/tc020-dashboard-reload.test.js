@@ -2,28 +2,29 @@ const assert = require('node:assert/strict');
 const { getDriver } = require('../../lib/browser');
 const { DashboardsPage } = require('../../components/dashboardsPage');
 
-describe('TC-020 Dashboard after reload', function () {
+describe('TC-020 Named widget after reload', function () {
   let driver;
 
   before(async function () {
     driver = await getDriver();
   });
 
-  it('dashboard widgets stay visible after page reload', async function () {
+  it('named widget is still shown after page reload', async function () {
     const dashboards = new DashboardsPage(driver);
     await dashboards.openDashboard('My First Dashboard');
-    const before = await dashboards.widgetCount();
-    assert.equal(before > 0, true, 'Expected widgets before reload');
-
-    await driver.navigate().refresh();
-    await dashboards.openDashboard('My First Dashboard');
-
-    const after = await dashboards.widgetCount();
-    assert.equal(after > 0, true, 'Expected widgets after reload');
     assert.equal(
       await dashboards.pageShows('Deals created this month'),
       true,
-      'Expected the Deals created this month metric after reload',
+      'Expected Deals created this month before reload',
+    );
+
+    await driver.navigate().refresh();
+    await dashboards.waitUntilLoaded();
+
+    assert.equal(
+      await dashboards.pageShows('Deals created this month'),
+      true,
+      'Expected Deals created this month after reload',
     );
   });
 });

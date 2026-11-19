@@ -16,12 +16,16 @@ describe('API-010 Batch create two people', function () {
 
   it('one batch request creates both people', async function () {
     const created = await peopleApi.batchCreate(payloads);
+    for (const record of created.records) {
+      if (record && record.id) {
+        ids.push(record.id);
+      }
+    }
+
     assert.equal(created.status, 201, `Expected POST /rest/batch/people 201, got ${created.status}`);
     assert.equal(created.records.length, 2, 'Expected two people in the batch response');
-
     for (const record of created.records) {
       assert.ok(record.id, 'Expected each batch row to have an id');
-      ids.push(record.id);
     }
 
     const fetched = [

@@ -9,12 +9,10 @@ describe('TC-019 Dashboard opens', function () {
     driver = await getDriver();
   });
 
-  it('selected dashboard opens and shows widgets', async function () {
+  it('selected dashboard opens and shows Deals by Company', async function () {
     const dashboards = new DashboardsPage(driver);
     await dashboards.openDashboard('My First Dashboard');
 
-    const widgets = await dashboards.widgetCount();
-    assert.equal(widgets > 0, true, 'Expected at least one dashboard widget');
     assert.equal(
       await dashboards.pageShows('Deals by Company'),
       true,

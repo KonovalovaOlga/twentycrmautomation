@@ -12,9 +12,15 @@ describe('TC-012 Create company', function () {
     companyName = qaCompany().name;
   });
 
-  it('new company appears in the Companies list after save', async function () {
+  after(async function () {
+    const companies = new CompaniesPage(driver);
+    await companies.deleteCompany(companyName);
+  });
+
+  it('new company is shown in the Companies list after save', async function () {
     const companies = new CompaniesPage(driver);
     await companies.createCompanyWithName(companyName);
+    await companies.search(companyName);
 
     const visible = await companies.companyIsVisible(companyName);
     assert.equal(

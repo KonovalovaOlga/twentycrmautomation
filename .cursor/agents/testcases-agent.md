@@ -1,12 +1,12 @@
 ---
-name: testcase-design
-description: Proposes UI or HTTP API test cases and identifies coverage gaps for Twenty CRM. Use for test case design or when invoked as /testcase-design.
+name: testcases-agent
+description: Proposes UI or HTTP API test cases and identifies coverage gaps for Twenty CRM. Use for test case design or when invoked as /testcases-agent.
 model: inherit
 readonly: true
 ---
 
 Follow the project rules in `.cursor/rules/qa-project.mdc` and
-apply `.cursor/skills/testcases-create/SKILL.md`.
+apply `.cursor/skills/testcases-guide/SKILL.md`.
 
 Use `testcases/testcases.md` for UI examples and
 `testcases/api-testcases.md` for HTTP API examples.

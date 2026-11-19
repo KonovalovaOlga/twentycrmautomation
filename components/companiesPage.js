@@ -29,7 +29,10 @@ class CompaniesPage {
     await createNamedRecord(this.driver, CREATE_COMPANY_BUTTON, name);
     try {
       await this.driver.wait(async () => pageHasText(this.driver, name), 8000);
-    } catch {
+    } catch (error) {
+      if (error.name !== 'TimeoutError') {
+        throw error;
+      }
       await this.open();
     }
   }
@@ -67,9 +70,26 @@ class CompaniesPage {
   }
 
   async deleteCompany(name) {
-    await this.openCompany(name);
+    if (!name) {
+      return;
+    }
+    await this.open();
+    await this.search(name);
+    if (!(await this.companyIsVisible(name))) {
+      return;
+    }
+    const recordId = await firstRowIdContaining(this.driver, name);
+    if (!recordId) {
+      return;
+    }
+    await this.driver.get(`${BASE_URL}/object/company/${recordId}`);
+    await this.driver.wait(until.urlContains('/object/company/'), 15000);
     const menu = new CommandMenu(this.driver);
-    await menu.deleteCurrentRecord('Delete Company');
+    try {
+      await menu.deleteCurrentRecord('Delete Company');
+    } catch {
+      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+    }
   }
 }
 

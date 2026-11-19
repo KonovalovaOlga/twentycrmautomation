@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { peopleApi, companiesApi } = require('../../lib/twentyApi');
 const { qaPerson, qaCompany, personApiBody } = require('../../lib/testData');
 
-describe('API-015 Person loses company link after company delete', function () {
+describe('API-014 Person loses company link after company delete', function () {
   const companyName = qaCompany({ label: 'Unlink' }).name;
   let companyId;
   let personId;

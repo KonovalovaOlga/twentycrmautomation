@@ -1,11 +1,9 @@
 // Campaigns list. URL is /objects/messageCampaigns (not /campaigns).
 
-const { By, until } = require('selenium-webdriver');
-const { BASE_URL } = require('../config');
+const { By, Key, until } = require('selenium-webdriver');
 const { clickVisible, openPage } = require('../lib/visible');
 const {
   searchAnyField,
-  firstHrefContaining,
   linkTextVisible,
   pageHasText,
   visibleRowCount,
@@ -24,44 +22,49 @@ class CampaignsPage {
     await openPage(this.driver, '/objects/messageCampaigns', CREATE_CAMPAIGN_BUTTON);
   }
 
-  async createCampaignWithName(name) {
+  async openNewCampaign() {
     await this.open();
     await clickVisible(this.driver, CREATE_CAMPAIGN_BUTTON, 20000);
     await this.driver.wait(until.urlContains('/object/messageCampaign/'), 15000);
+    return this.driver.getCurrentUrl();
+  }
+
+  async nameUntitledCampaign(name) {
     await changeRecordTitle(this.driver, 'Untitled', name);
-    await this.open();
+  }
+
+  async deleteCurrentCampaign() {
+    const menu = new CommandMenu(this.driver);
+    await menu.deleteCurrentRecord('Delete Campaign');
+  }
+
+  async deleteByUrl(url) {
+    if (!url) {
+      return;
+    }
+    await this.driver.get(url);
+    await this.driver.wait(until.urlContains('/object/messageCampaign/'), 15000);
+    try {
+      await this.deleteCurrentCampaign();
+    } catch {
+      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+    }
   }
 
   async search(query) {
-    await searchAnyField(this.driver, query);
+    await searchAnyField(this.driver, query, '/object/messageCampaign/');
   }
 
   async campaignIsVisible(name) {
     if (await pageHasText(this.driver, name)) {
       return true;
     }
-    return linkTextVisible(this.driver, name);
+    return linkTextVisible(this.driver, name, '/object/messageCampaign/');
   }
 
   // Visible table rows only (hidden DOM rows do not count).
   async visibleRowCount() {
     return visibleRowCount(this.driver);
-  }
-
-  async openCampaign(name) {
-    await this.open();
-    await this.search(name);
-    const href = await this.driver.wait(async () => {
-      return firstHrefContaining(this.driver, '/object/messageCampaign/', name);
-    }, 15000);
-    await this.driver.get(href);
-    await this.driver.wait(until.urlContains('/object/messageCampaign/'), 15000);
-  }
-
-  async deleteCampaign(name) {
-    await this.openCampaign(name);
-    const menu = new CommandMenu(this.driver);
-    await menu.deleteCurrentRecord('Delete Campaign');
   }
 }
 
