@@ -12,9 +12,15 @@ describe('TC-001 Create person', function () {
     personName = qaPerson().fullName;
   });
 
-  it('new person appears in the People list after save', async function () {
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(personName);
+  });
+
+  it('new person is shown in the People list after save', async function () {
     const people = new PeoplePage(driver);
     await people.createPersonWithName(personName);
+    await people.search(personName);
 
     const visible = await people.personIsVisible(personName);
     assert.equal(visible, true, `Expected person "${personName}" in the People list`);

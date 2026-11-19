@@ -5,7 +5,7 @@ const { clickVisible, firstVisible } = require('../lib/visible');
 
 const COMMAND_MENU_BUTTON = By.css('button[aria-label="Command Menu"]');
 const COMMAND_SEARCH_INPUT = By.css(
-  'input[aria-label="Search"], input[placeholder="Type anything..."]',
+  '[data-testid="side-panel-focus"], input[aria-label="Search"], input[placeholder="Type anything..."]',
 );
 
 class CommandMenu {
@@ -16,8 +16,13 @@ class CommandMenu {
   async waitUntilReady() {
     try {
       await firstVisible(this.driver, COMMAND_MENU_BUTTON, 10000);
+      return;
     } catch {
       await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+    }
+    try {
+      await firstVisible(this.driver, COMMAND_MENU_BUTTON, 8000);
+    } catch {
       await this.driver.navigate().refresh();
       await firstVisible(this.driver, COMMAND_MENU_BUTTON, 15000);
     }
@@ -37,7 +42,9 @@ class CommandMenu {
 
     const deleteButton = await firstVisible(
       this.driver,
-      By.xpath(`//button[contains(., ${JSON.stringify(deleteButtonText)})]`),
+      By.xpath(
+        `//*[@data-testid="side-panel-focus"]/ancestor::*[.//button[normalize-space()=${JSON.stringify(deleteButtonText)}]][1]//button[normalize-space()=${JSON.stringify(deleteButtonText)}]`,
+      ),
       10000,
     );
     await deleteButton.click();

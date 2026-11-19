@@ -10,11 +10,17 @@ describe('TC-005 Search after rename (new name)', function () {
 
   before(async function () {
     driver = await getDriver();
-    oldName = qaPerson({ label: 'Old' }).fullName;
-    newName = qaPerson({ label: 'New' }).fullName;
+    oldName = qaPerson({ label: 'SearchOld' }).fullName;
+    newName = qaPerson({ label: 'SearchNew' }).fullName;
     const people = new PeoplePage(driver);
     await people.createPersonWithName(oldName);
     await people.changeName(oldName, newName);
+  });
+
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(newName);
+    await people.deletePerson(oldName);
   });
 
   it('People search finds the person by the new name', async function () {

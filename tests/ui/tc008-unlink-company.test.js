@@ -15,6 +15,13 @@ describe('TC-008 Unlink company from person', function () {
     companyName = qaCompany({ label: 'Link' }).name;
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(personName);
+    const companies = new CompaniesPage(driver);
+    await companies.deleteCompany(companyName);
+  });
+
   it('company is not shown on the person after unlink and reload', async function () {
     const companies = new CompaniesPage(driver);
     await companies.createCompanyWithName(companyName);
@@ -22,19 +29,21 @@ describe('TC-008 Unlink company from person', function () {
     const people = new PeoplePage(driver);
     await people.createPersonLinkedToCompany(personName, companyName);
     await people.openPerson(personName);
+    await people.waitForCompanyField();
     assert.equal(
-      await people.personShowsCompany(companyName),
+      await people.companyFieldShows(companyName),
       true,
       `Expected company "${companyName}" on the person before unlink`,
     );
 
     await people.unlinkCompany(companyName);
     await driver.navigate().refresh();
-    await people.openPerson(personName);
+    await people.waitForCompanyField();
+
     assert.equal(
-      await people.personShowsCompany(companyName),
+      await people.companyFieldShows(companyName),
       false,
-      `Did not expect company "${companyName}" after unlink`,
+      `Did not expect company "${companyName}" in the Company field after unlink`,
     );
   });
 });

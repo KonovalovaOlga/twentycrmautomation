@@ -15,6 +15,11 @@ describe('TC-016 Deleted company is not in search', function () {
     await companies.deleteCompany(companyName);
   });
 
+  after(async function () {
+    const companies = new CompaniesPage(driver);
+    await companies.deleteCompany(companyName);
+  });
+
   it('Companies search does not find a deleted company', async function () {
     const companies = new CompaniesPage(driver);
     await companies.open();

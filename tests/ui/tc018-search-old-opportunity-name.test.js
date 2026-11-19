@@ -17,6 +17,12 @@ describe('TC-018 Search after opportunity rename (old name)', function () {
     await opportunities.changeName(oldName, newName);
   });
 
+  after(async function () {
+    const opportunities = new OpportunitiesPage(driver);
+    await opportunities.deleteOpportunity(newName);
+    await opportunities.deleteOpportunity(oldName);
+  });
+
   it('Opportunities search does not find the opportunity by the old name', async function () {
     const opportunities = new OpportunitiesPage(driver);
     await opportunities.open();

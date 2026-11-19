@@ -14,6 +14,11 @@ describe('TC-003 Search finds a person', function () {
     await people.createPersonWithName(personName);
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(personName);
+  });
+
   it('People search returns a person that exists', async function () {
     const people = new PeoplePage(driver);
     await people.open();

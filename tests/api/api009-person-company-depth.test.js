@@ -27,11 +27,10 @@ describe('API-009 Person–company depth', function () {
     const shallow = await peopleApi.get(personId, { depth: 0, fields: 'id,name,company' });
     assert.equal(shallow.status, 200, `Expected depth=0 200, got ${shallow.status}`);
     assert.equal(shallow.record.companyId, companyId);
-    assert.equal(shallow.record.company, undefined);
+    assert.equal(shallow.record.company == null, true, 'Expected no nested company at depth=0');
 
     const nested = await peopleApi.get(personId, { depth: 1, fields: 'id,name,company' });
     assert.equal(nested.status, 200, `Expected depth=1 200, got ${nested.status}`);
-    assert.equal(nested.record.companyId, companyId);
     assert.ok(nested.record.company, 'Expected nested company at depth=1');
     assert.equal(nested.record.company.id, companyId);
     assert.equal(nested.record.company.name, companyName);

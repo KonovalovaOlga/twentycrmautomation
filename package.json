@@ -6,7 +6,8 @@
   "scripts": {
     "test": "npm run test:ui",
     "test:ui": "mocha --require ./tests/mochaHooks.js \"tests/ui/**/*.test.js\" --timeout 120000",
-    "test:api": "mocha \"tests/api/**/*.test.js\" --timeout 60000"
+    "test:api": "mocha \"tests/api/**/*.test.js\" --timeout 60000",
+    "prune:report": "node scripts/prune-report.js"
   },
   "engines": {
     "node": ">=20"

@@ -15,13 +15,22 @@ describe('TC-007 Name and email after reload', function () {
     email = person.email;
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(personName);
+  });
+
   it('saved name and email stay the same after page reload', async function () {
     const people = new PeoplePage(driver);
     await people.createPersonWithName(personName, email);
+    await people.openPerson(personName);
 
     await driver.navigate().refresh();
+    await driver.wait(async () => {
+      const pageText = await driver.findElement({ css: 'body' }).getText();
+      return pageText.includes(personName);
+    }, 15000);
 
-    await people.openPerson(personName);
     const pageText = await driver.findElement({ css: 'body' }).getText();
     assert.equal(pageText.includes(personName), true, `Expected name "${personName}" after reload`);
     assert.equal(pageText.includes(email), true, `Expected email "${email}" after reload`);

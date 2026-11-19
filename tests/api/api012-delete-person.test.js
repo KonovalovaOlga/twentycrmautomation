@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { peopleApi } = require('../../lib/twentyApi');
 const { qaPerson, personApiBody } = require('../../lib/testData');
 
-describe('API-013 DELETE then GET', function () {
+describe('API-012 DELETE then GET', function () {
   let personId;
 
   after(async function () {

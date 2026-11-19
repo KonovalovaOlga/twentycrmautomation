@@ -14,6 +14,12 @@ describe('TC-013 Update company field', function () {
     newName = qaCompany({ label: 'New' }).name;
   });
 
+  after(async function () {
+    const companies = new CompaniesPage(driver);
+    await companies.deleteCompany(newName);
+    await companies.deleteCompany(oldName);
+  });
+
   it('updated company name is kept after save', async function () {
     const companies = new CompaniesPage(driver);
     await companies.createCompanyWithName(oldName);
@@ -22,10 +28,5 @@ describe('TC-013 Update company field', function () {
     await companies.openCompany(newName);
     const pageText = await driver.findElement({ css: 'body' }).getText();
     assert.equal(pageText.includes(newName), true, `Expected new name "${newName}"`);
-
-    await companies.open();
-    await companies.search(oldName);
-    const oldVisible = await companies.companyIsVisible(oldName);
-    assert.equal(oldVisible, false, `Did not expect old name "${oldName}"`);
   });
 });

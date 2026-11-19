@@ -17,6 +17,12 @@ describe('TC-006 Search after rename (old name)', function () {
     await people.changeName(oldName, newName);
   });
 
+  after(async function () {
+    const people = new PeoplePage(driver);
+    await people.deletePerson(newName);
+    await people.deletePerson(oldName);
+  });
+
   it('People search does not find the person by the old name', async function () {
     const people = new PeoplePage(driver);
     await people.open();
