@@ -5,9 +5,9 @@
   "description": "UI and API QA automation for Twenty CRM",
   "scripts": {
     "test": "npm run test:ui",
-    "test:ui": "mocha --require ./tests/mochaHooks.js \"tests/ui/**/*.test.js\" --timeout 120000",
-    "test:api": "mocha \"tests/api/**/*.test.js\" --timeout 60000",
-    "prune:report": "node scripts/prune-report.js"
+    "test:ui": "node scripts/pruneReport.js && mocha --require ./tests/mochaHooks.js --reporter ./scripts/mochaReport.js \"tests/ui/**/*.test.js\" --timeout 120000",
+    "test:api": "node scripts/pruneReport.js && mocha --reporter ./scripts/mochaReport.js \"tests/api/**/*.test.js\" --timeout 60000",
+    "prune:report": "node scripts/pruneReport.js"
   },
   "engines": {
     "node": ">=20"

@@ -19,7 +19,7 @@ Node.js **JavaScript** project: **Selenium WebDriver** (UI), **Mocha** (runner),
 
 - No real customer data or production credentials in the repo.
 - Use factories or API setup with unique names; load URLs and secrets from env (see `.env.example`).
-- Keep generated artifacts out of git (`test-results/`). Other files under `reports/` stay ignored except `reports/report.md` and `reports/report.log`. If that run is more than 10 days old, delete both files (`npm run prune:report`). Tests do not call the prune script.
+- Keep generated artifacts out of git (`test-results/`). Other files under `reports/` stay ignored except `reports/report.md` and `reports/report.log`. `npm run test:ui` and `npm run test:api` prune first, then write those two files from the real Mocha run. If the recorded run is more than 10 days old, delete both files. If the Date is missing or invalid, keep the files and print a warning. Do not change tests to make the report look successful.
 
 ## Code structure (MVP)
 
