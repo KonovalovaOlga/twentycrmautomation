@@ -15,7 +15,7 @@ Run only the requested task.
 
 Before writing or fixing a test, read an existing test of the same type. Follow its naming, structure, and assertion style. Reuse existing page objects, components, and helpers when they support the scenario. Add a new one only when existing code cannot support the behavior under test.
 
-After editing, report the test command and state that the tests have not been run. Run tests when the user requests a run, including when that request was part of the original task. Report the result or explain why the tests could not run. Use `npm run test:ui` or `npm run test:api` as appropriate.
+After editing, report the test command and state that the tests have not been run. Run tests when the user requests a run, including when that request was part of the original task. Report the result or explain why the tests could not run. Use `npm run test:ui` or `npm run test:api` as appropriate. Those commands write `reports/report.md` and `reports/report.log`.
 
 ## Repository layout
 
@@ -31,6 +31,8 @@ After editing, report the test command and state that the tests have not been ru
 | QA data and payloads | `lib/testData.js` |
 | REST clients | `lib/twentyApi.js` |
 | UI cleanup | `lib/deleteQaRecords.js`, `tests/ui/tc999-cleanup.test.js` |
+| Run report | `reports/report.md`, `reports/report.log` |
+| Report scripts | `scripts/mochaReport.js`, `scripts/reportLib.js`, `scripts/pruneReport.js` |
 
 Use the existing `.env` configuration. Never hardcode or log credentials, put real secrets in `.env.example`, or commit `.env`.
 

@@ -1,0 +1,601 @@
+// Shared helpers for reports/report.md and reports/report.log.
+// Mocha calls recordMochaRun() after a suite. pruneReport() runs first.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const MAX_AGE_DAYS = 10;
+const ROOT = path.join(__dirname, '..');
+const REPORTS_DIR = path.join(ROOT, 'reports');
+const MD_PATH = path.join(REPORTS_DIR, 'report.md');
+const LOG_PATH = path.join(REPORTS_DIR, 'report.log');
+const STATE_PATH = path.join(REPORTS_DIR, '.report-state.json');
+
+const TEST_AFFECTING_PREFIXES = [
+  'tests/',
+  'testcases/',
+  'components/',
+  'lib/',
+  'config/',
+];
+const TEST_AFFECTING_FILES = new Set(['package.json', 'package-lock.json']);
+
+function ensureReportsDir() {
+  fs.mkdirSync(REPORTS_DIR, { recursive: true });
+}
+
+function redact(text) {
+  if (!text) {
+    return '';
+  }
+  return String(text)
+    .replace(/(authorization:\s*bearer\s+)\S+/gi, '$1[REDACTED]')
+    .replace(/(\bBearer\s+)(?!tokens?\b)(\S+)/g, '$1[REDACTED]')
+    .replace(/(TWENTY_API_KEY\s*[=:]\s*)\S+/gi, '$1[REDACTED]')
+    .replace(/(TWENTY_PASSWORD\s*[=:]\s*)\S+/gi, '$1[REDACTED]')
+    .replace(/(password\s*[=:]\s*)\S+/gi, '$1[REDACTED]');
+}
+
+function stripAnsi(text) {
+  return String(text).replace(/\u001b\[[0-9;]*m/g, '');
+}
+
+function nowStamp(date = new Date()) {
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+    timeZoneName: 'short',
+  }).formatToParts(date);
+  const get = (type) => parts.find((part) => part.type === type)?.value || '';
+  const day = `${get('year')}-${get('month')}-${get('day')}`;
+  const time = `${get('hour')}:${get('minute')}:${get('second')}`;
+  const shortTz = get('timeZoneName') || 'Unknown';
+  return {
+    date: day,
+    display: `${day} ${time} ${shortTz} (${tz})`,
+    tz,
+  };
+}
+
+function cmd(bin, args) {
+  const result = spawnSync(bin, args, {
+    encoding: 'utf8',
+    cwd: ROOT,
+    timeout: 8000,
+  });
+  if (result.status !== 0) {
+    return '';
+  }
+  return (result.stdout || '').trim();
+}
+
+function gitCommit() {
+  return cmd('git', ['rev-parse', 'HEAD']) || 'Unknown';
+}
+
+function affectsTests(relPath) {
+  const normalized = relPath.replaceAll('\\', '/').replace(/^\.\//, '');
+  if (TEST_AFFECTING_FILES.has(normalized)) {
+    return true;
+  }
+  return TEST_AFFECTING_PREFIXES.some((prefix) => normalized.startsWith(prefix));
+}
+
+function uncommittedTestFiles() {
+  const porcelain = cmd('git', ['status', '--porcelain']);
+  if (!porcelain) {
+    return [];
+  }
+  const files = [];
+  for (const line of porcelain.split('\n')) {
+    if (!line.trim()) {
+      continue;
+    }
+    const rel = line.slice(3).split(' -> ').pop().trim();
+    if (affectsTests(rel)) {
+      files.push(rel);
+    }
+  }
+  return files.sort();
+}
+
+function gitSnapshot() {
+  return {
+    commit: gitCommit(),
+    uncommittedTestFiles: uncommittedTestFiles(),
+  };
+}
+
+function nodeVersion() {
+  return process.version || 'Unknown';
+}
+
+function chromeVersion() {
+  const macChrome =
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  if (fs.existsSync(macChrome)) {
+    return cmd(macChrome, ['--version']) || 'Unknown';
+  }
+  return cmd('google-chrome', ['--version']) || 'Unknown';
+}
+
+function twentyVersion() {
+  const images = cmd('docker', ['ps', '--format', '{{.Image}}']);
+  if (!images) {
+    return 'Unknown';
+  }
+  const match = images
+    .split('\n')
+    .map((line) => line.trim())
+    .find((line) => /twenty/i.test(line));
+  return match || 'Unknown';
+}
+
+function formatDuration(ms) {
+  if (ms == null || Number.isNaN(ms)) {
+    return 'Unknown';
+  }
+  if (ms < 1000) {
+    return `${Math.round(ms)}ms`;
+  }
+  if (ms < 60_000) {
+    const seconds = ms / 1000;
+    const rounded = seconds >= 10 ? Math.round(seconds) : Number(seconds.toFixed(1));
+    return `${rounded}s`;
+  }
+  const minutes = Math.floor(ms / 60_000);
+  const seconds = Math.round((ms % 60_000) / 1000);
+  return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
+}
+
+function parseReportDate(text) {
+  const match = String(text).match(/\bDate:\s*(\d{4}-\d{2}-\d{2})/);
+  if (!match) {
+    return null;
+  }
+  const parsed = new Date(`${match[1]}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  return parsed;
+}
+
+function deleteReportFiles() {
+  for (const filePath of [MD_PATH, LOG_PATH, STATE_PATH]) {
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  }
+}
+
+function pruneReport() {
+  if (!fs.existsSync(MD_PATH)) {
+    return { action: 'missing' };
+  }
+
+  const text = fs.readFileSync(MD_PATH, 'utf8');
+  const runDate = parseReportDate(text);
+  if (!runDate) {
+    console.warn(
+      'Kept reports/report.md and reports/report.log: no valid Date line was found, so they were not deleted.',
+    );
+    return { action: 'kept' };
+  }
+
+  const ageDays = (Date.now() - runDate.getTime()) / (24 * 60 * 60 * 1000);
+  if (ageDays > MAX_AGE_DAYS) {
+    const day = runDate.toISOString().slice(0, 10);
+    deleteReportFiles();
+    console.log(
+      `Removed report files older than ${MAX_AGE_DAYS} days (run date ${day}).`,
+    );
+    return { action: 'pruned' };
+  }
+
+  return { action: 'current' };
+}
+
+function emptyState() {
+  const stamp = nowStamp();
+  const git = gitSnapshot();
+  return {
+    startedAt: stamp.display,
+    startedDate: stamp.date,
+    env: {
+      twenty: twentyVersion(),
+      node: nodeVersion(),
+      chrome: chromeVersion(),
+      commit: git.commit,
+      uncommittedTestFiles: git.uncommittedTestFiles,
+    },
+    gitAtStart: git,
+    suites: {},
+  };
+}
+
+function loadState() {
+  if (!fs.existsSync(STATE_PATH)) {
+    return emptyState();
+  }
+  try {
+    return JSON.parse(fs.readFileSync(STATE_PATH, 'utf8'));
+  } catch {
+    return emptyState();
+  }
+}
+
+function saveState(state) {
+  ensureReportsDir();
+  fs.writeFileSync(STATE_PATH, `${JSON.stringify(state, null, 2)}\n`);
+}
+
+function fillUnknownEnv(state) {
+  if (!state.env.twenty || state.env.twenty === 'Unknown') {
+    const twenty = twentyVersion();
+    if (twenty !== 'Unknown') {
+      state.env.twenty = twenty;
+    }
+  }
+  if (!state.env.chrome || state.env.chrome === 'Unknown') {
+    const chrome = chromeVersion();
+    if (chrome !== 'Unknown') {
+      state.env.chrome = chrome;
+    }
+  }
+}
+
+function suiteFromTests(tests) {
+  let ui = 0;
+  let api = 0;
+  for (const item of tests) {
+    const file = item.test?.file || '';
+    if (file.includes(`${path.sep}tests${path.sep}ui${path.sep}`)) {
+      ui += 1;
+    }
+    if (file.includes(`${path.sep}tests${path.sep}api${path.sep}`)) {
+      api += 1;
+    }
+  }
+  if (ui && !api) {
+    return 'ui';
+  }
+  if (api && !ui) {
+    return 'api';
+  }
+  const joined = process.argv.join(' ');
+  if (joined.includes(`${path.sep}tests${path.sep}ui${path.sep}`) || joined.includes('tests/ui')) {
+    return 'ui';
+  }
+  if (joined.includes(`${path.sep}tests${path.sep}api${path.sep}`) || joined.includes('tests/api')) {
+    return 'api';
+  }
+  return 'unknown';
+}
+
+function commandForSuite(suite) {
+  const args = process.argv.slice(2);
+  const joined = args.join(' ');
+  const isolated = args.find((arg) => /\.test\.js$/.test(arg) && !arg.includes('*'));
+  if (isolated) {
+    return `npx mocha ${joined}`;
+  }
+  if (suite === 'ui') {
+    return 'npm run test:ui';
+  }
+  if (suite === 'api') {
+    return 'npm run test:api';
+  }
+  return joined ? `npx mocha ${joined}` : 'Unknown';
+}
+
+function isCleanupTest(test) {
+  const file = test?.file || '';
+  const title = typeof test?.fullTitle === 'function' ? test.fullTitle() : '';
+  return /tc999/i.test(file) || /cleanup qa test data/i.test(title);
+}
+
+function testId(test) {
+  const title = typeof test?.fullTitle === 'function' ? test.fullTitle() : '';
+  const fromTitle = title.match(/\b(TC-\d+|API-\d+)\b/);
+  if (fromTitle) {
+    return fromTitle[1];
+  }
+  const file = path.basename(test?.file || '');
+  const fromFile = file.match(/^(tc|api)(\d+)/i);
+  if (fromFile) {
+    const prefix = fromFile[1].toLowerCase() === 'api' ? 'API' : 'TC';
+    return `${prefix}-${fromFile[2].padStart(3, '0')}`;
+  }
+  if (isCleanupTest(test)) {
+    return 'tc999';
+  }
+  return title || file || 'Unknown';
+}
+
+function errorText(err) {
+  if (!err) {
+    return 'Unknown';
+  }
+  const message = redact(err.message || String(err)).split('\n')[0].trim();
+  return message || 'Unknown';
+}
+
+function summarizeTests(tests, stats) {
+  let productPassed = 0;
+  let productFailed = 0;
+  let cleanupPassed = 0;
+  let cleanupFailed = 0;
+  const failures = [];
+
+  for (const item of tests) {
+    const cleanup = isCleanupTest(item.test);
+    if (item.state === 'passed') {
+      if (cleanup) {
+        cleanupPassed += 1;
+      } else {
+        productPassed += 1;
+      }
+    } else if (item.state === 'failed') {
+      if (cleanup) {
+        cleanupFailed += 1;
+      } else {
+        productFailed += 1;
+      }
+      failures.push({
+        id: testId(item.test),
+        error: errorText(item.err),
+        cause: 'Unknown',
+      });
+    }
+  }
+
+  return {
+    passed: stats.passes ?? productPassed + cleanupPassed,
+    failed: stats.failures ?? productFailed + cleanupFailed,
+    pending: stats.pending ?? 0,
+    durationMs: stats.duration,
+    productPassed,
+    productFailed,
+    cleanupPassed,
+    cleanupFailed,
+    failures,
+  };
+}
+
+function snapshotEqual(left, right) {
+  return (
+    left.commit === right.commit &&
+    JSON.stringify(left.uncommittedTestFiles) ===
+      JSON.stringify(right.uncommittedTestFiles)
+  );
+}
+
+function recordMochaRun({ stats, tests, output }) {
+  ensureReportsDir();
+  const suite = suiteFromTests(tests);
+  const stamp = nowStamp();
+  const summary = summarizeTests(tests, stats || {});
+  const run = {
+    at: stamp.display,
+    command: commandForSuite(suite),
+    ...summary,
+    output: redact(stripAnsi(output)),
+  };
+
+  const state = loadState();
+  fillUnknownEnv(state);
+  if (!state.suites) {
+    state.suites = {};
+  }
+
+  const current = gitSnapshot();
+  const existing = state.suites[suite];
+  if (!existing || !existing.original) {
+    state.suites[suite] = {
+      original: { ...run, git: current },
+      reruns: [],
+    };
+  } else {
+    const previous = existing.original.git || state.gitAtStart || { commit: 'Unknown', uncommittedTestFiles: [] };
+    existing.reruns.push({
+      ...run,
+      codeChanged: snapshotEqual(previous, current) ? 'no' : 'yes',
+      git: current,
+    });
+  }
+
+  saveState(state);
+  writeReportFiles(state);
+}
+
+function suiteRow(label, command, record) {
+  if (!record) {
+    return `| ${label} (\`${command}\`) | Not run | Not run | Not run | Not run |`;
+  }
+  return `| ${label} (\`${record.command || command}\`) | ${record.passed} | ${record.failed} | ${record.pending} | ${formatDuration(record.durationMs)} |`;
+}
+
+function latestRecord(suiteState) {
+  if (!suiteState?.original) {
+    return null;
+  }
+  if (suiteState.reruns?.length) {
+    return suiteState.reruns[suiteState.reruns.length - 1];
+  }
+  return suiteState.original;
+}
+
+function uiNote(record) {
+  if (!record) {
+    return '';
+  }
+  const caseCount = record.productPassed + record.productFailed;
+  const cleanupCount = record.cleanupPassed + record.cleanupFailed;
+  if (!cleanupCount) {
+    return '';
+  }
+  const cleanupResult =
+    record.cleanupFailed > 0 ? 'Cleanup failed.' : 'Cleanup succeeded.';
+  return `UI: ${caseCount} test case${caseCount === 1 ? '' : 's'} + ${cleanupCount} cleanup check. ${cleanupResult} Mocha printed ${record.passed} passing in this suite because cleanup is included.`;
+}
+
+function failureLines(record, heading) {
+  if (!record?.failures?.length) {
+    return [];
+  }
+  const lines = [`### ${heading}`, '', '| ID | Error | Cause |', '|----|-------|-------|'];
+  for (const failure of record.failures) {
+    const error = String(failure.error).replaceAll('|', '\\|');
+    lines.push(`| ${failure.id} | ${error} | ${failure.cause || 'Unknown'} |`);
+  }
+  lines.push('');
+  return lines;
+}
+
+function renderReport(state) {
+  const env = state.env || {};
+  const ui = state.suites?.ui;
+  const api = state.suites?.api;
+  const uiLatest = latestRecord(ui);
+  const apiLatest = latestRecord(api);
+  const commands = [];
+  if (ui?.original) {
+    commands.push(`\`${ui.original.command}\``);
+  }
+  if (api?.original) {
+    commands.push(`\`${api.original.command}\``);
+  }
+
+  const uncommitted = env.uncommittedTestFiles || [];
+  const uncommittedBlock = uncommitted.length
+    ? uncommitted.map((file) => `- \`${file}\``).join('\n')
+    : 'none';
+
+  const lines = [
+    '# Report',
+    '',
+    `Date: ${state.startedAt || 'Unknown'}`,
+    `Twenty: ${env.twenty ? `\`${env.twenty}\`` : 'Unknown'}`,
+    `Node.js: ${env.node || 'Unknown'}`,
+    `Chrome: ${env.chrome || 'Unknown'}`,
+    `Commit: ${env.commit ? `\`${env.commit}\`` : 'Unknown'}`,
+    '',
+    'Uncommitted changes that can affect tests:',
+    uncommittedBlock,
+    '',
+    `Commands: ${commands.length ? commands.join(', ') : 'Unknown'}.`,
+    '',
+    'Full Mocha output: [report.log](report.log). Secrets were stripped from the saved log.',
+    '',
+    '## Results',
+    '',
+    '| Suite | Passed | Failed | Pending | Duration |',
+    '|-------|--------|--------|---------|----------|',
+    suiteRow('UI', 'npm run test:ui', uiLatest),
+    suiteRow('API', 'npm run test:api', apiLatest),
+    '',
+  ];
+
+  const note = uiNote(uiLatest);
+  if (note) {
+    lines.push(note, '');
+  }
+
+  lines.push('## Failures', '');
+  const failureBlocks = [
+    ...failureLines(ui?.original, 'UI initial run'),
+    ...failureLines(api?.original, 'API initial run'),
+  ];
+  if (failureBlocks.length) {
+    lines.push(...failureBlocks);
+    if (ui?.original?.failures?.length && uiLatest && uiLatest !== ui.original && !uiLatest.failures?.length) {
+      lines.push('The latest UI run had no failures. The initial failures above are kept.', '');
+    }
+    if (api?.original?.failures?.length && apiLatest && apiLatest !== api.original && !apiLatest.failures?.length) {
+      lines.push('The latest API run had no failures. The initial failures above are kept.', '');
+    }
+  } else {
+    lines.push('None.', '');
+  }
+
+  const reruns = [
+    ...(ui?.reruns || []).map((run, index) => ({ suite: 'UI', run, index })),
+    ...(api?.reruns || []).map((run, index) => ({ suite: 'API', run, index })),
+  ];
+  lines.push('## Reruns', '');
+  if (!reruns.length) {
+    lines.push('None.', '');
+  } else {
+    for (const item of reruns) {
+      lines.push(
+        `### ${item.suite} rerun ${item.index + 1}`,
+        '',
+        `Date: ${item.run.at || 'Unknown'}`,
+        `Command: \`${item.run.command}\``,
+        `Code changed before this rerun: ${item.run.codeChanged || 'Unknown'}`,
+        `Passed: ${item.run.passed}, Failed: ${item.run.failed}, Pending: ${item.run.pending}, Duration: ${formatDuration(item.run.durationMs)}`,
+        '',
+      );
+      if (item.run.failures?.length) {
+        lines.push(...failureLines(item.run, 'Rerun failures'));
+      }
+    }
+  }
+
+  return `${lines.join('\n').trim()}\n`;
+}
+
+function renderLog(state) {
+  const header = [
+    '# Test run log',
+    `# Date: ${state.startedAt || 'Unknown'}`,
+    '# Secrets stripped: Authorization headers, Bearer tokens, API keys, passwords',
+    '',
+  ];
+  const chunks = [];
+  for (const name of ['ui', 'api']) {
+    const suite = state.suites?.[name];
+    if (!suite?.original) {
+      continue;
+    }
+    chunks.push(
+      `## Command: ${suite.original.command}`,
+      '',
+      suite.original.output.replace(/^\n+/, '').replace(/\n+$/, ''),
+      '',
+    );
+    (suite.reruns || []).forEach((run, index) => {
+      chunks.push(
+        `## Rerun ${index + 1}: ${run.command}`,
+        '',
+        run.output.replace(/^\n+/, '').replace(/\n+$/, ''),
+        '',
+      );
+    });
+  }
+  return redact(`${header.join('\n')}\n${chunks.join('\n')}`.trim()) + '\n';
+}
+
+function writeReportFiles(state) {
+  ensureReportsDir();
+  fs.writeFileSync(MD_PATH, renderReport(state));
+  fs.writeFileSync(LOG_PATH, renderLog(state));
+}
+
+module.exports = {
+  MAX_AGE_DAYS,
+  MD_PATH,
+  LOG_PATH,
+  STATE_PATH,
+  pruneReport,
+  recordMochaRun,
+  redact,
+};

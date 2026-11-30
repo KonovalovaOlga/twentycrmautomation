@@ -1,0 +1,127 @@
+# Test run log
+# Date: 2026-11-18 21:39:51 PST (America/Los_Angeles)
+# Secrets stripped: Authorization headers, Bearer tokens, API keys, passwords
+
+## Command: npm run test:ui
+
+  TC-001 Create person
+    ✔ new person is shown in the People list after save (3377ms)
+
+  TC-002 Update person field
+    ✔ updated name is kept after save (11258ms)
+
+  TC-003 Search finds a person
+    ✔ People search returns a person that exists (2395ms)
+
+  TC-004 Search finds no person
+    ✔ People search returns no rows for a name that does not exist (4432ms)
+
+  TC-005 Search after rename (new name)
+    ✔ People search finds the person by the new name (3000ms)
+
+  TC-006 Search after rename (old name)
+    ✔ People search does not find the person by the old name (4172ms)
+
+  TC-007 Name and email after reload
+    ✔ saved name and email stay the same after page reload (10009ms)
+
+  TC-008 Unlink company from person
+    ✔ company is not shown on the person after unlink and reload (12430ms)
+
+  TC-009 Special characters in name
+    ✔ name with quotes and angle brackets is shown as plain text (4015ms)
+
+  TC-010 Deleted person is not in search
+    ✔ People search does not find a deleted person (3983ms)
+
+  TC-011 Duplicate email
+    ✔ duplicate email shows an error and does not create a second record (7204ms)
+
+  TC-012 Create company
+    ✔ new company is shown in the Companies list after save (3318ms)
+
+  TC-013 Update company field
+    ✔ updated company name is kept after save (11474ms)
+
+  TC-014 Search finds a company
+    ✔ Companies search returns a company that exists (2453ms)
+
+  TC-015 Company search not found
+    ✔ Companies search returns no rows for a name that does not exist (4440ms)
+
+  TC-016 Deleted company is not in search
+    ✔ Companies search does not find a deleted company (4094ms)
+
+  TC-017 Opportunity stage change
+    ✔ changed stage is shown on the opportunity record (11577ms)
+
+  TC-018 Search after opportunity rename (old name)
+    ✔ Opportunities search does not find the opportunity by the old name (3745ms)
+
+  TC-019 Dashboard opens
+    ✔ selected dashboard opens and shows Deals by Company (3747ms)
+
+  TC-020 Named widget after reload
+    ✔ named widget is still shown after page reload (21617ms)
+
+  TC-021 Create campaign
+    ✔ new campaign is shown in the Campaigns list after the title is entered (4022ms)
+
+  TC-022 Deleted campaign is not in search
+    ✔ Campaigns search does not find a deleted campaign (3739ms)
+
+  Cleanup QA test data
+    ✔ deletes records created by autotests (32777ms)
+
+
+  23 passing (6m)
+
+## Command: npm run test:api
+
+  API-001 Create person
+    ✔ POST creates a person and GET returns the same data (72ms)
+
+  API-002 Create company
+    ✔ POST creates a company and GET returns the same data
+
+  API-003 Create opportunity
+    ✔ POST creates an opportunity and GET returns the same data
+
+  API-004 Request without API key
+    ✔ GET /rest/people without Authorization is rejected
+
+  API-005 Request with a garbage API key
+    ✔ GET /rest/people with a fake Bearer token is rejected
+
+  API-006 GET missing person
+    ✔ GET by a person id that does not exist returns 404
+
+  API-007 Unknown fields name
+    ✔ GET people with an unknown fields name returns 400
+
+  API-008 fields returns only requested data
+    ✔ GET people?fields=id,name does not include emails
+
+  API-009 Person–company depth
+    ✔ depth=0 returns companyId, depth=1 expands the company
+
+  API-010 Batch create two people
+    ✔ one batch request creates both people
+
+  API-011 Duplicate email
+    ✔ second person with the same email is rejected
+
+  API-012 DELETE then GET
+    ✔ GET by id after DELETE does not return the person
+
+  API-013 Opportunity remains after company delete
+    ✔ GET opportunity by id after company DELETE still returns the opportunity (43ms)
+
+  API-014 Person loses company link after company delete
+    ✔ GET person by id after company DELETE returns the person without a company link (80ms)
+
+  API-015 Filter by deleted company
+    ✔ people list filtered by a deleted companyId is empty (58ms)
+
+
+  15 passing (517ms)
