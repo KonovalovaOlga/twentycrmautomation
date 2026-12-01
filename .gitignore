@@ -7,4 +7,3 @@ reports/*
 !reports/report.log
 test-results/
 .DS_Store
-PROJECT_BRIEF.md

@@ -28,11 +28,29 @@ class CommandMenu {
     }
   }
 
-  async open() {
-    await this.driver.actions().sendKeys(Key.ESCAPE).perform();
-    await this.waitUntilReady();
+  async open({ keepSelection = false } = {}) {
+    if (!keepSelection) {
+      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+      await this.waitUntilReady();
+    }
     await clickVisible(this.driver, COMMAND_MENU_BUTTON, 15000);
     return firstVisible(this.driver, COMMAND_SEARCH_INPUT, 10000);
+  }
+
+  async chooseAction(searchText, optionLabel, { keepSelection = false } = {}) {
+    const search = await this.open({ keepSelection });
+    await search.click();
+    await search.clear();
+    await search.sendKeys(searchText);
+
+    const option = await firstVisible(
+      this.driver,
+      By.xpath(
+        `//button[normalize-space()=${JSON.stringify(optionLabel)} or contains(normalize-space(), ${JSON.stringify(optionLabel)})]`,
+      ),
+      10000,
+    );
+    await option.click();
   }
 
   async deleteCurrentRecord(deleteButtonText) {

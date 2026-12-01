@@ -23,7 +23,7 @@ Node.js **JavaScript** project: **Selenium WebDriver** (UI), **Mocha** (runner),
 
 ## Code structure (MVP)
 
-- Group UI tests, API tests, page objects, and shared helpers in a simple, consistent layout; follow what is already in the repo.
+- Group UI tests, API tests, page objects, and shared helpers in a simple, consistent layout under `autotests/`, `components/`, and `lib/`; follow what is already in the repo.
 - Page objects: actions and locators; keep assertions in tests unless the repo already does otherwise.
 - Always quit the WebDriver in teardown.
 

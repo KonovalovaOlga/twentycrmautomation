@@ -21,18 +21,19 @@ After editing, report the test command and state that the tests have not been ru
 
 | Purpose | Path |
 |---|---|
-| UI cases | `testcases/testcases.md` |
-| API cases | `testcases/api-testcases.md` |
-| UI tests | `tests/ui/tcNNN-short-name.test.js` |
-| API tests | `tests/api/apiNNN-short-name.test.js` |
+| UI cases | `testcases/Web/` |
+| API cases | `testcases/API_Testing/` |
+| UI tests | `autotests/ui/tcNNN-short-name.test.js` (flat; see `autotests/README.md`) |
+| API tests | `autotests/api/apiNNN-short-name.test.js` |
 | UI components | `components/` |
 | Browser and login | `lib/browser.js` |
 | UI waits and actions | `lib/visible.js`, `lib/listActions.js` |
 | QA data and payloads | `lib/testData.js` |
-| REST clients | `lib/twentyApi.js` |
-| UI cleanup | `lib/deleteQaRecords.js`, `tests/ui/tc999-cleanup.test.js` |
+| REST clients | `lib/twentyApi.js` (`peopleApi`, `companiesApi`, `opportunitiesApi`, `tasksApi`, `createTaskTarget`) |
+| Step errors | `lib/stepFail.js` (`stepFail`, `runStep`, `requireRecord`) |
+| UI cleanup | `lib/deleteQaRecords.js`, `autotests/ui/tc999-cleanup.test.js` |
 
-Use the existing `.env` configuration. Never hardcode or log credentials, put real secrets in `.env.example`, or commit `.env`.
+Use the existing `.env` configuration. Admin: `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Member role cases: `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD` (skip test in `before` if missing). Optional: `TWENTY_METADATA_FIELD_ID` (TC-028), `TWENTY_DASHBOARD_PAGINATION_URL` (TC-029). UI Chrome is headless unless `HEADLESS=0`. Never hardcode or log credentials, put real secrets in `.env.example`, or commit `.env`.
 
 ## Test behavior
 
@@ -44,7 +45,21 @@ Use the existing `.env` configuration. Never hardcode or log credentials, put re
 - Existing components and helpers are reused where suitable.
 - Credentials stay out of code and logs.
 
-Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with `getDriver()`. Keep interactions in page objects and assertions in the test. Check one behavior per `it`. Use `qaPerson()`, `qaCompany()`, or the relevant factory so `tc999` can find records by `QA_PREFIX`. Define new prefixes in `lib/testData.js` and verify that cleanup recognizes them. Use `/objects/messageCampaigns` for the campaign list and `/object/messageCampaign/{id}` for an individual campaign.
+Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with `getDriver()` for CRM object tests. Use `createDriver()` + `quitDriver()` when the case needs a **fresh session**, **failed login**, **Member user**, or **guest** — do not call `getDriver()` there (examples: TC-030–035, 039–041, 042–045, 047).
+
+Page objects: `PeoplePage`, `CompaniesPage`, `OpportunitiesPage`, `CampaignsPage`, `DashboardsPage`, `LoginForm`, `CommandMenu`, `SidebarNav`, `SettingsPage`, `TasksPage`. Login flows: `signInThroughWelcome(caseId, email, password)`, `welcomeToPasswordStep`, `assertSignInBlocked`.
+
+**Failures (aligned with manual case steps):**
+
+- `const TC = 'TC-NNN'` (or `API-NNN`) at the top of the file.
+- Wrap actions in `runStep(TC, n, 'detail', async () => …)` so Selenium timeouts become `TC-NNN step n: …`.
+- Use **`assert`** with message `` `${TC} step n: …` `` for expected vs actual.
+- Use **`stepFail(TC, n, msg)`** or **`requireRecord(TC, n, record)`** when the step cannot continue (no id, wrong auth state).
+- One `it` per case is fine; step numbers should match the written case where practical.
+
+Check one behavior per `it`. Use `qaPerson()`, `qaCompany()`, or the relevant factory so `tc999` can find records by `QA_PREFIX`. Define new prefixes in `lib/testData.js` and verify that cleanup recognizes them. Use `/objects/messageCampaigns` for the campaign list and `/object/messageCampaign/{id}` for an individual campaign.
+
+Use `this.skip('…')` only while automation is genuinely not implemented yet — do not weaken assertions. **TC-025–TC-029** assert correct product behavior and should **fail** when the app is wrong (not skip once implemented). **TC-028** uses `lib/metadataApi.js` + `TWENTY_METADATA_FIELD_ID`; **TC-029** uses `TWENTY_DASHBOARD_PAGINATION_URL` and dashboard widget setup from the case.
 
 ## UI locators
 
@@ -54,10 +69,11 @@ Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with
 - Broad text matches cannot select unrelated elements or make assertions pass using the wrong value. Do not use page-wide XPath such as `//*[normalize-space()='Stage']/following::span[...]` or `//*[normalize-space()=value]` when that can match a sidebar, kanban column, hidden node, or another record.
 - Do not create Notes. There is no Notes product case. Never click the Notes tab (`[data-testid="tab-b1592b85-918b-4e31-afea-070bfd08669a"]`) or a page-wide `div[contenteditable="true"]` — that Tiptap editor is the note composer and creates Untitled notes. Scope create-form names to an ancestor of `[data-testid="record-creation-form-create-button"]`. Scope record titles to `[data-testid="top-bar-title"]`. Scope Stage to `[data-testid="record-fields-widget"] [id$="-stage"]` and pick select options with `button[data-dropdown-item]`. Scope company/relation picks to `[role="listbox"] [role="option"]`.
 
-When the relevant HTML is available, use an exact selector. Otherwise describe what must be inspected and mark it `Verify locally`.
+When the relevant HTML is available, use an exact selector. If the DOM is unknown, inspect locally first, then implement the selector; do not add `Verify locally` to written cases.
 
 ## UI waits and page state
 
+- On `/welcome`, after **Sign in**, Twenty may redirect asynchronously — wait until the URL is no longer `/welcome` (or for **Create Person**) before treating login as failed.
 - After navigation, wait for the intended page and the controls needed for the next action.
 - Before clicking, the target is visible and enabled. Use helpers such as `firstVisible` and `clickVisible`. Do not use `sleep`.
 - Search assertions wait for results for the current query. A temporarily empty list during loading must not count as success. Empty search succeeds after the list is confirmed empty, not after waiting the full timeout for a hit.
@@ -74,6 +90,7 @@ When the relevant HTML is available, use an exact selector. Otherwise describe w
 - Setup failures stop dependent checks.
 - Created IDs are tracked for cleanup, including partial batch results. Delete them in `after`, even if an assertion fails. For a people batch, collect the IDs from `data.createPeople`.
 - Observed behavior and documented expectations are distinguished when they disagree.
+- Same step/`assert`/`stepFail` rules as UI (`lib/stepFail.js`).
 
 ## Review
 
@@ -87,7 +104,7 @@ For each finding, include:
 - The problem and when it can occur.
 - A specific suggested fix.
 
-Mark details requiring a local check as `Verify locally`. State any verification limits.
+State any verification limits in the review comment (chat), not in case markdown.
 
 After corrections, recheck the findings and the affected code. Finish when no actionable issues remain.
 

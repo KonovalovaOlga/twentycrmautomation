@@ -14,6 +14,8 @@ const {
   pageHasText,
   visibleRowCount,
   firstRowIdContaining,
+  dismissCreateForm,
+  FORM_CREATE_BUTTON,
 } = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 
@@ -33,6 +35,18 @@ const PICKER_SEARCH = By.xpath(
 const COMPANY_FIELD_EDIT = By.css(
   '[data-testid="record-fields-widget"] [id$="-company"] button[aria-label="Edit field"]',
 );
+const ROW_CHECKBOX_CELL = By.css('.record-table-column-checkbox');
+const PERSON_RECORD_TASKS_LINK = By.xpath(
+  "//a[@role='link' and normalize-space()='Tasks']",
+);
+const PERSON_TASKS_CREATE_BUTTON = By.css('button[aria-label="Create task"]');
+const PERSON_TASK_TITLE_INPUT = By.css('input[placeholder="Title"]');
+const MERGE_SETTINGS_TAB = By.xpath(
+  "//button[@role='tab' and normalize-space()='Settings']",
+);
+const MERGE_CONFIRM_BUTTON = By.xpath(
+  "//button[contains(normalize-space(),'Merge') and not(contains(.,'preview')) and not(contains(.,'People')) and not(ancestor::*[@aria-hidden='true'])]",
+);
 
 class PeoplePage {
   constructor(driver) {
@@ -43,8 +57,22 @@ class PeoplePage {
     await openPage(this.driver, '/objects/people', CREATE_PERSON_BUTTON);
   }
 
+  async clearListFilters() {
+    await this.open();
+    const resetButtons = await this.driver.findElements(
+      By.xpath("//button[normalize-space()='Reset']"),
+    );
+    for (const button of resetButtons) {
+      if (await button.isDisplayed()) {
+        await button.click();
+        break;
+      }
+    }
+  }
+
   async createPersonWithName(fullName, email) {
     await this.open();
+    await dismissCreateForm(this.driver).catch(() => {});
     await createNamedRecord(
       this.driver,
       CREATE_PERSON_BUTTON,
@@ -63,6 +91,36 @@ class PeoplePage {
 
   async startCreate() {
     await openCreateForm(this.driver, CREATE_PERSON_BUTTON);
+  }
+
+  async openCreatePersonFromCommandMenu() {
+    await this.open();
+    const menu = new CommandMenu(this.driver);
+    await menu.chooseAction('Create Person', 'Create Person');
+    await firstVisible(this.driver, FORM_CREATE_BUTTON, 10000);
+  }
+
+  async closeCreateForm() {
+    await dismissCreateForm(this.driver);
+    await firstVisible(this.driver, CREATE_PERSON_BUTTON, 15000);
+  }
+
+  async searchResultRowsOnlyMatch(query) {
+    const count = await visibleRowCount(this.driver);
+    if (count === 0) {
+      return true;
+    }
+    const rows = await this.driver.findElements(By.css('[data-testid^="row-id-"]'));
+    for (const row of rows) {
+      if (!(await row.isDisplayed())) {
+        continue;
+      }
+      const text = await row.getText();
+      if (!text.includes(query)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   async fillCreateForm(fullName, email) {
@@ -223,6 +281,188 @@ class PeoplePage {
     const field = await firstVisible(this.driver, COMPANY_FIELD_VALUE, 15000);
     const text = await field.getText();
     return text.includes(companyName);
+  }
+
+  async findVisibleRowContaining(text) {
+    const rows = await this.driver.findElements(By.css('[data-testid^="row-id-"]'));
+    for (const row of rows) {
+      if (!(await row.isDisplayed())) {
+        continue;
+      }
+      if ((await row.getText()).includes(text)) {
+        return row;
+      }
+    }
+    return null;
+  }
+
+  async holdShiftKey(down) {
+    await this.driver.sendDevToolsCommand('Input.dispatchKeyEvent', {
+      type: down ? 'keyDown' : 'keyUp',
+      key: 'Shift',
+      code: 'ShiftLeft',
+      windowsVirtualKeyCode: 16,
+      nativeVirtualKeyCode: 16,
+      modifiers: down ? 8 : 0,
+    });
+  }
+
+  async blurPeopleListSearch() {
+    await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+    await clickVisible(this.driver, CREATE_PERSON_BUTTON, 10000);
+    await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+  }
+
+  async selectPeopleForMerge(primaryFullName, secondaryFullName, { searchText } = {}) {
+    await this.open();
+    if (searchText) {
+      await this.search(searchText);
+    }
+    await this.blurPeopleListSearch();
+    const primaryRow = await this.driver.wait(
+      async () => this.findVisibleRowContaining(primaryFullName),
+      15000,
+    );
+    const secondaryRow = await this.driver.wait(
+      async () => this.findVisibleRowContaining(secondaryFullName),
+      15000,
+    );
+    if (!primaryRow || !secondaryRow) {
+      throw new Error('Could not find both people rows for merge selection');
+    }
+    await primaryRow.findElement(ROW_CHECKBOX_CELL).click();
+    await this.holdShiftKey(true);
+    try {
+      await secondaryRow.findElement(ROW_CHECKBOX_CELL).click();
+    } finally {
+      await this.holdShiftKey(false);
+    }
+    await this.driver.wait(async () => {
+      const body = await this.driver.findElement(By.css('body')).getText();
+      return /\b2 selected\b/i.test(body);
+    }, 15000);
+  }
+
+  async openMergeRecordsFromCommandMenu() {
+    const menu = new CommandMenu(this.driver);
+    await menu.chooseAction('Merge', 'Merge People', { keepSelection: true });
+  }
+
+  async mergePanelIsOpen() {
+    try {
+      await firstVisible(this.driver, MERGE_SETTINGS_TAB, 5000);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async waitForMergePanel() {
+    await firstVisible(this.driver, MERGE_SETTINGS_TAB, 20000);
+  }
+
+  async mergePanelText() {
+    return this.driver.executeScript(`
+      const tabs = [...document.querySelectorAll('button[role="tab"]')];
+      const settings = tabs.find((el) => el.textContent.trim() === 'Settings');
+      if (!settings) {
+        return '';
+      }
+      let best = '';
+      let node = settings;
+      while (node) {
+        const text = node.innerText || '';
+        if (text.includes('Merge preview') && text.includes('Settings')) {
+          best = text;
+        }
+        node = node.parentElement;
+      }
+      return best;
+    `);
+  }
+
+  async mergeTabShowsPerson(tabLabel, personFullName) {
+    await clickVisible(
+      this.driver,
+      By.xpath(
+        `//button[@role='tab' and normalize-space()=${JSON.stringify(tabLabel)}]`,
+      ),
+      10000,
+    );
+    const text = await this.mergePanelText();
+    const lines = text.split('\n').map((line) => line.trim());
+    const secondTab = lines.lastIndexOf('Second');
+    const afterTabs = secondTab >= 0 ? lines.slice(secondTab + 1).join('\n') : text;
+    return afterTabs.includes(personFullName);
+  }
+
+  async confirmMergeKeepingPrimary(primaryFullName) {
+    const primaryIsFirst = await this.mergeTabShowsPerson('First', primaryFullName);
+    if (!primaryIsFirst) {
+      const primaryIsSecond = await this.mergeTabShowsPerson(
+        'Second',
+        primaryFullName,
+      );
+      if (!primaryIsSecond) {
+        throw new Error(`Merge panel does not list ${primaryFullName}`);
+      }
+      await clickVisible(this.driver, MERGE_SETTINGS_TAB, 10000);
+      await clickVisible(
+        this.driver,
+        By.xpath("//*[@role='button' and contains(normalize-space(),'record holds priority')]"),
+        10000,
+      );
+      const secondPriority = await firstDisplayedWithText(
+        this.driver,
+        By.css('button[data-dropdown-item], [role="listbox"] [role="option"]'),
+        'Second record holds priority',
+        10000,
+      );
+      await secondPriority.click();
+    }
+    await clickVisible(this.driver, MERGE_CONFIRM_BUTTON, 15000);
+    await this.driver.wait(async () => {
+      const body = await this.driver.findElement(By.css('body')).getText();
+      return /Successfully merged/i.test(body);
+    }, 30000);
+    await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+  }
+
+  async mergePeopleKeepingPrimary(primaryFullName, secondaryFullName, searchText) {
+    await this.selectPeopleForMerge(primaryFullName, secondaryFullName, {
+      searchText,
+    });
+    await this.openMergeRecordsFromCommandMenu();
+    await this.confirmMergeKeepingPrimary(primaryFullName);
+  }
+
+  async openPersonRecordTasksSection() {
+    await firstVisible(this.driver, PERSON_RECORD_TASKS_LINK, 15000);
+    await clickVisible(this.driver, PERSON_RECORD_TASKS_LINK, 10000);
+    await firstVisible(this.driver, PERSON_TASKS_CREATE_BUTTON, 15000);
+  }
+
+  async createTaskInPersonTasksSection(taskTitle) {
+    await this.openPersonRecordTasksSection();
+    await clickVisible(this.driver, PERSON_TASKS_CREATE_BUTTON, 10000);
+    const titleInput = await firstVisible(this.driver, PERSON_TASK_TITLE_INPUT, 10000);
+    await titleInput.click();
+    await titleInput.sendKeys(taskTitle, Key.ENTER);
+    await this.driver.wait(async () => {
+      const body = await this.driver.findElement(By.css('body')).getText();
+      return body.includes(taskTitle);
+    }, 15000);
+    await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+  }
+
+  async personTasksSectionShowsTaskForPerson(taskTitle, personFullName) {
+    const url = await this.driver.getCurrentUrl();
+    if (!url.includes('/object/person/')) {
+      await this.openPerson(personFullName);
+    }
+    await this.openPersonRecordTasksSection();
+    const body = await this.driver.findElement(By.css('body')).getText();
+    return body.includes(taskTitle) && body.includes(personFullName);
   }
 
   async unlinkCompany(companyName) {
