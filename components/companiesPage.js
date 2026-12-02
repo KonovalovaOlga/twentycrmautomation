@@ -1,6 +1,7 @@
 // Companies list and company record.
 
-const { By, until } = require('selenium-webdriver');
+const { By, Key, until } = require('selenium-webdriver');
+const { clickVisible, firstVisible } = require('../lib/visible');
 const { BASE_URL } = require('../config');
 const { openPage } = require('../lib/visible');
 const {
@@ -67,6 +68,37 @@ class CompaniesPage {
   async changeName(oldName, newName) {
     await this.openCompany(oldName);
     await changeRecordTitle(this.driver, oldName, newName);
+  }
+
+  async addPersonToCompanyRecord(personFullName) {
+    const addControl = By.xpath(
+      "//*[normalize-space()='People']/ancestor::*[contains(@class,'widget')][1]//button[@aria-label='Add relation']",
+    );
+    const pickerSearch = By.css(
+      '[role="listbox"] input[placeholder="Search"], input[placeholder="Search"]',
+    );
+    const option = By.xpath(
+      `//div[@role='option' or @role='listbox']//*[contains(normalize-space(),${JSON.stringify(personFullName)})]`,
+    );
+    await clickVisible(this.driver, addControl, 10000);
+    const search = await firstVisible(this.driver, pickerSearch, 10000);
+    await search.clear();
+    await search.sendKeys(personFullName);
+    const pick = await firstVisible(this.driver, option, 10000);
+    await pick.click();
+    await this.driver.wait(async () => this.peopleWidgetShowsPerson(personFullName), 15000);
+  }
+
+  async peopleWidgetShowsPerson(personFullName) {
+    const widget = await firstVisible(
+      this.driver,
+      By.xpath(
+        "//*[normalize-space()='People']/ancestor::*[contains(@class,'widget')][1]",
+      ),
+      10000,
+    );
+    const text = await widget.getText();
+    return text.includes(personFullName);
   }
 
   async deleteCompany(name) {

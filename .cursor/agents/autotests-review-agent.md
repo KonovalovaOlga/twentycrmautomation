@@ -14,9 +14,11 @@ Read the relevant written cases, page objects, and helpers used by those tests.
 
 Verify that:
 - The test implements its written case.
+- Failures use `TC`/`API` id, step numbers, `runStep`, `stepFail`, and `assert` messages (see **Failures** in `autotests-guide`).
 - Assertions check the expected result using the correct record.
 - The test can detect the relevant failure.
 - Each test uses its own data and works independently of execution order.
+- Login/Member/guest tests use isolated `createDriver()` and do not break the shared Admin session.
 - Cleanup covers created records even after a failed assertion.
 - Existing components and helpers are reused where suitable.
 - Credentials stay out of code and logs.
@@ -33,8 +35,7 @@ Verify that:
 
 Review existing selectors as well as new ones.
 Suggest exact replacement selectors only when the relevant HTML
-is available. Otherwise, describe what must be inspected and mark
-it `Verify locally`.
+is available. Otherwise, describe what must be inspected in the review (chat).
 
 ## UI waits and page state
 
@@ -71,8 +72,7 @@ For each finding, include:
 - The problem and when it can occur.
 - A specific suggested fix.
 
-Mark details requiring a local check as `Verify locally`.
-State any verification limits.
+State any verification limits in the review message.
 
 After corrections, recheck the findings and the affected code.
 Finish when no actionable issues remain.

@@ -257,10 +257,16 @@ function suiteFromTests(tests) {
   let api = 0;
   for (const item of tests) {
     const file = item.test?.file || '';
-    if (file.includes(`${path.sep}tests${path.sep}ui${path.sep}`)) {
+    if (
+      file.includes(`${path.sep}tests${path.sep}ui${path.sep}`) ||
+      file.includes(`${path.sep}autotests${path.sep}ui${path.sep}`)
+    ) {
       ui += 1;
     }
-    if (file.includes(`${path.sep}tests${path.sep}api${path.sep}`)) {
+    if (
+      file.includes(`${path.sep}tests${path.sep}api${path.sep}`) ||
+      file.includes(`${path.sep}autotests${path.sep}api${path.sep}`)
+    ) {
       api += 1;
     }
   }
@@ -271,10 +277,20 @@ function suiteFromTests(tests) {
     return 'api';
   }
   const joined = process.argv.join(' ');
-  if (joined.includes(`${path.sep}tests${path.sep}ui${path.sep}`) || joined.includes('tests/ui')) {
+  if (
+    joined.includes(`${path.sep}tests${path.sep}ui${path.sep}`) ||
+    joined.includes('tests/ui') ||
+    joined.includes(`${path.sep}autotests${path.sep}ui${path.sep}`) ||
+    joined.includes('autotests/ui')
+  ) {
     return 'ui';
   }
-  if (joined.includes(`${path.sep}tests${path.sep}api${path.sep}`) || joined.includes('tests/api')) {
+  if (
+    joined.includes(`${path.sep}tests${path.sep}api${path.sep}`) ||
+    joined.includes('tests/api') ||
+    joined.includes(`${path.sep}autotests${path.sep}api${path.sep}`) ||
+    joined.includes('autotests/api')
+  ) {
     return 'api';
   }
   return 'unknown';

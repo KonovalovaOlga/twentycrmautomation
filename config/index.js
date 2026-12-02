@@ -14,10 +14,17 @@ function requireEnv(name) {
   return value;
 }
 
+const HEADLESS = !['0', 'false', 'no'].includes(
+  String(process.env.HEADLESS ?? '1').toLowerCase(),
+);
+
 module.exports = {
   BASE_URL,
+  HEADLESS,
   TWENTY_EMAIL: process.env.TWENTY_EMAIL,
   TWENTY_PASSWORD: process.env.TWENTY_PASSWORD,
+  TWENTY_MEMBER_EMAIL: process.env.TWENTY_MEMBER_EMAIL,
+  TWENTY_MEMBER_PASSWORD: process.env.TWENTY_MEMBER_PASSWORD,
   TWENTY_API_KEY: process.env.TWENTY_API_KEY,
   requireEnv,
 };

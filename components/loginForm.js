@@ -2,7 +2,8 @@
 
 const { By, until } = require('selenium-webdriver');
 const { BASE_URL, TWENTY_EMAIL, TWENTY_PASSWORD } = require('../config');
-const { firstVisible } = require('../lib/visible');
+const { firstVisible, clickVisible } = require('../lib/visible');
+const { stepFail } = require('../lib/stepFail');
 
 const CREATE_PERSON_BUTTON = By.css('button[aria-label="Create Person"]');
 const EMAIL_INPUT = By.css('input[placeholder="Email"], input[type="email"]');
@@ -32,6 +33,14 @@ class LoginForm {
   }
 
   async isSignedIn() {
+    // Unauthenticated /objects/people can land on /welcome with a hidden Continue;
+    // probe via /welcome redirect instead, then confirm on People when signed in.
+    await this.driver.get(`${BASE_URL}/welcome`);
+  const afterWelcomeUrl = await this.driver.getCurrentUrl();
+    if (afterWelcomeUrl.includes('/welcome')) {
+      return false;
+    }
+
     await this.driver.get(`${BASE_URL}/objects/people`);
 
     try {
@@ -63,14 +72,20 @@ class LoginForm {
     await this.clickContinue();
   }
 
-  async fillPasswordAndSignIn(password) {
+  async fillPassword(password) {
     const passwordInput = await this.driver.wait(
       until.elementLocated(PASSWORD_INPUT),
       15000,
     );
     await passwordInput.clear();
-    await passwordInput.sendKeys(password);
+    if (password) {
+      await passwordInput.sendKeys(password);
+    }
+    return passwordInput;
+  }
 
+  async fillPasswordAndSignIn(password) {
+    await this.fillPassword(password);
     const signInButton = await this.driver.wait(
       until.elementLocated(SIGN_IN_BUTTON),
       15000,
@@ -78,36 +93,155 @@ class LoginForm {
     await signInButton.click();
   }
 
-  async signIn() {
-    if (await this.isSignedIn()) {
-      return;
+  async submitSignInIfShown() {
+    const buttons = await this.driver.findElements(SIGN_IN_BUTTON);
+    for (const button of buttons) {
+      if (await button.isDisplayed()) {
+        await button.click();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async welcomeToPasswordStep(caseId, email, { freshSession = true } = {}) {
+    if (freshSession) {
+      await this.driver.manage().deleteAllCookies();
+    }
+    await this.driver.get(`${BASE_URL}/welcome`);
+    try {
+      await firstVisible(this.driver, CONTINUE_BUTTON, 15000);
+    } catch {
+      stepFail(caseId, 1, 'Welcome screen with Continue not shown');
+    }
+    await this.clickContinue();
+    try {
+      await this.driver.wait(until.elementLocated(EMAIL_INPUT), 15000);
+    } catch {
+      stepFail(caseId, 2, 'email field not shown after Continue');
+    }
+    const emailInput = await this.driver.wait(
+      until.elementLocated(EMAIL_INPUT),
+      15000,
+    );
+    await emailInput.clear();
+    await emailInput.sendKeys(email);
+    await this.clickContinue();
+    try {
+      await this.driver.wait(until.elementLocated(PASSWORD_INPUT), 15000);
+    } catch {
+      stepFail(caseId, 3, 'password field not shown after email Continue');
+    }
+  }
+
+  async assertSignInBlocked(caseId, step) {
+    await this.driver.get(`${BASE_URL}/objects/people`);
+    const state = await this.waitForAuthState(15000);
+    if (state === 'signed' || (await this.isCreatePersonAvailable())) {
+      stepFail(caseId, step, 'sign-in should be blocked; People is available');
+    }
+  }
+
+  async signInThroughWelcome(caseId, email, password, { freshSession = true } = {}) {
+    if (freshSession) {
+      await this.driver.manage().deleteAllCookies();
     }
 
+    await this.driver.get(`${BASE_URL}/welcome`);
+    try {
+      await firstVisible(this.driver, CONTINUE_BUTTON, 15000);
+    } catch {
+      await this.driver.navigate().refresh();
+      try {
+        await firstVisible(this.driver, CONTINUE_BUTTON, 25000);
+      } catch {
+        stepFail(caseId, 1, 'Welcome screen with Continue not shown');
+      }
+    }
+
+    await this.clickContinue();
+    try {
+      await this.driver.wait(until.elementLocated(EMAIL_INPUT), 15000);
+    } catch {
+      stepFail(caseId, 2, 'email field not shown after Continue');
+    }
+
+    await this.fillEmailAndContinue(email);
+    try {
+      await this.driver.wait(until.elementLocated(PASSWORD_INPUT), 15000);
+    } catch {
+      stepFail(caseId, 3, 'password field not shown after email Continue');
+    }
+
+    await this.fillPasswordAndSignIn(password);
+    try {
+      await this.driver.wait(async () => {
+        const url = await this.driver.getCurrentUrl();
+        return !url.includes('/welcome');
+      }, 30000);
+    } catch {
+      stepFail(caseId, 4, 'still on /welcome after Sign in');
+    }
+  }
+
+  async signInFromWelcome(email, password, { freshSession = true } = {}) {
+    await this.signInThroughWelcome('login', email, password, { freshSession });
+    await this.driver.get(`${BASE_URL}/objects/people`);
+    await firstVisible(this.driver, CREATE_PERSON_BUTTON, 30000);
+  }
+
+  async signInWithCredentials(email, password, options) {
+    return this.signInFromWelcome(email, password, options);
+  }
+
+  async signInFresh() {
     if (!TWENTY_EMAIL || !TWENTY_PASSWORD) {
       throw new Error(
         'TWENTY_EMAIL / TWENTY_PASSWORD are missing in .env',
       );
     }
+    await this.signInFromWelcome(TWENTY_EMAIL, TWENTY_PASSWORD);
+  }
 
-    await this.driver.manage().deleteAllCookies();
-    await this.driver.get(`${BASE_URL}/welcome`);
-    await this.driver.wait(async () => {
-      const buttons = await this.driver.findElements(By.css('button'));
-      return buttons.length > 0;
-    }, 30000);
+  async signIn() {
+    if (await this.isSignedIn()) {
+      return;
+    }
 
-    await this.clickContinue();
-    await this.fillEmailAndContinue(TWENTY_EMAIL);
-    await this.fillPasswordAndSignIn(TWENTY_PASSWORD);
+    await this.signInFresh();
+  }
+
+  async isCreatePersonAvailable() {
+    const buttons = await this.driver.findElements(CREATE_PERSON_BUTTON);
+    for (const button of buttons) {
+      if (await button.isDisplayed()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async signOut() {
+    const accountMenu = By.css(
+      'button[aria-label="User"], button[aria-label="Open user menu"], [data-testid="user-menu"]',
+    );
+    const signOutAction = By.xpath(
+      "//button[contains(.,'Sign out')] | //*[normalize-space()='Sign out']/ancestor::button[1]",
+    );
+
+    try {
+      await clickVisible(this.driver, accountMenu, 10000);
+      await clickVisible(this.driver, signOutAction, 10000);
+    } catch {
+      await this.driver.manage().deleteAllCookies();
+      await this.driver.get(`${BASE_URL}/welcome`);
+    }
 
     await this.driver.wait(async () => {
       const url = await this.driver.getCurrentUrl();
-      return !url.includes('/welcome');
-    }, 30000);
-
-    await this.driver.get(`${BASE_URL}/objects/people`);
-    await firstVisible(this.driver, CREATE_PERSON_BUTTON, 30000);
+      return url.includes('/welcome');
+    }, 20000);
   }
 }
 
-module.exports = { LoginForm };
+module.exports = { LoginForm, CREATE_PERSON_BUTTON };
