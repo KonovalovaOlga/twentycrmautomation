@@ -219,6 +219,7 @@ function emptyState() {
     },
     gitAtStart: git,
     suites: {},
+    cleanupIssues: [],
   };
 }
 
@@ -395,6 +396,46 @@ function snapshotEqual(left, right) {
   );
 }
 
+function recordCleanupIssues(issues) {
+  if (!issues?.length) {
+    return;
+  }
+  const state = loadState();
+  const existing = Array.isArray(state.cleanupIssues) ? state.cleanupIssues : [];
+  state.cleanupIssues = existing.concat(
+    issues.map((item) => ({
+      object: item.object || 'unknown',
+      id: item.id || '',
+      error: redact(item.error || 'Unknown'),
+    })),
+  );
+  saveState(state);
+  writeReportFiles(state);
+}
+
+function cleanupLines(state) {
+  const issues = state.cleanupIssues || [];
+  if (!issues.length) {
+    return [];
+  }
+  const lines = [
+    '## Cleanup',
+    '',
+    'Leftover record sweep is not a product check. Already-deleted records were ignored. These other requests failed:',
+    '',
+    '| Object | Id | Error |',
+    '|--------|----|-------|',
+  ];
+  for (const item of issues) {
+    const object = String(item.object || 'unknown').replaceAll('|', '\\|');
+    const id = String(item.id || '—').replaceAll('|', '\\|');
+    const error = String(item.error || 'Unknown').replaceAll('|', '\\|');
+    lines.push(`| ${object} | ${id} | ${error} |`);
+  }
+  lines.push('');
+  return lines;
+}
+
 function recordMochaRun({ stats, tests, output }) {
   ensureReportsDir();
   const suite = suiteFromTests(tests);
@@ -545,6 +586,8 @@ function renderReport(state) {
     lines.push('None.', '');
   }
 
+  lines.push(...cleanupLines(state));
+
   const reruns = [
     ...(ui?.reruns || []).map((run, index) => ({ suite: 'UI', run, index })),
     ...(api?.reruns || []).map((run, index) => ({ suite: 'API', run, index })),
@@ -616,5 +659,6 @@ module.exports = {
   STATE_PATH,
   pruneReport,
   recordMochaRun,
+  recordCleanupIssues,
   redact,
 };

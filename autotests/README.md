@@ -13,7 +13,7 @@ We **do not** mirror `testcases/Web/People/`, `Security/`, etc. in folders. Modu
 
 **Exceptions**
 
-- Leftover cleanup is not a product case. `mochaHooks.js` deletes remaining records by tracked id, then by this run's label.
+- Leftover cleanup is not a product case. `mochaHooks.js` deletes remaining records by tracked id, then by this run's label. Already-deleted records are ignored; other cleanup failures are printed and listed in the report.
 - Login / guest cases that must not use the shared Admin session use `createDriver()` from `lib/browser.js` and `quitDriver()` in `after()` — they never call `getDriver()` for setup.
 
 ## Commands
