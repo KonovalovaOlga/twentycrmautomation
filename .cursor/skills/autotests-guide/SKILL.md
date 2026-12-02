@@ -31,7 +31,7 @@ After editing, report the test command and state that the tests have not been ru
 | QA data and payloads | `lib/testData.js` |
 | REST clients | `lib/twentyApi.js` (`peopleApi`, `companiesApi`, `opportunitiesApi`, `tasksApi`, `createTaskTarget`) |
 | Step errors | `lib/stepFail.js` (`stepFail`, `runStep`, `requireRecord`) |
-| UI cleanup | `lib/deleteQaRecords.js`, `autotests/ui/tc999-cleanup.test.js` |
+| UI cleanup | `lib/createdRecords.js`, `lib/deleteQaRecords.js` (leftover sweep in `autotests/mochaHooks.js`) |
 | Run report | `reports/report.md`, `reports/report.log` |
 | Report scripts | `scripts/mochaReport.js`, `scripts/reportLib.js`, `scripts/pruneReport.js` |
 
@@ -43,11 +43,11 @@ Use the existing `.env` configuration. Admin: `TWENTY_EMAIL` / `TWENTY_PASSWORD`
 - Assertions check the expected result using the correct record.
 - The test can detect the relevant failure.
 - Each test uses its own data and works independently of execution order.
-- Cleanup covers created records even after a failed assertion. UI tests that create data delete it in `after()`. `tc999` is leftover-only. Untitled cleanup is campaigns only.
+- Cleanup covers created records even after a failed assertion. Tests delete by id in `after()`. Leftover records from this Mocha process are removed in `mochaHooks` by tracked id, then by `getQaRunId()`. That sweep is not a product case.
 - Existing components and helpers are reused where suitable.
 - Credentials stay out of code and logs.
 
-Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with `getDriver()` for CRM object tests. Use `createDriver()` + `quitDriver()` when the case needs a **fresh session**, **failed login**, **Member user**, or **guest** — do not call `getDriver()` there (examples: TC-030–035, 039–041, 042–045, 047).
+Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with `getDriver()` for CRM object tests. Use `createDriver()` + `quitDriver()` when the case needs a **fresh session**, **failed login**, **Member user**, or **guest** — do not call `getDriver()` there (examples: TC-030–035, 039–041, 042–045, 047). Tests that need a fresh browser must leave the shared Admin session intact.
 
 Page objects: `PeoplePage`, `CompaniesPage`, `OpportunitiesPage`, `CampaignsPage`, `DashboardsPage`, `LoginForm`, `CommandMenu`, `SidebarNav`, `SettingsPage`, `TasksPage`. Login flows: `signInThroughWelcome(caseId, email, password)`, `welcomeToPasswordStep`, `assertSignInBlocked`.
 
@@ -59,9 +59,11 @@ Page objects: `PeoplePage`, `CompaniesPage`, `OpportunitiesPage`, `CampaignsPage
 - Use **`stepFail(TC, n, msg)`** or **`requireRecord(TC, n, record)`** when the step cannot continue (no id, wrong auth state).
 - One `it` per case is fine; step numbers should match the written case where practical.
 
-Check one behavior per `it`. Use `qaPerson()`, `qaCompany()`, or the relevant factory so `tc999` can find records by `QA_PREFIX`. Define new prefixes in `lib/testData.js` and verify that cleanup recognizes them. Use `/objects/messageCampaigns` for the campaign list and `/object/messageCampaign/{id}` for an individual campaign.
+Check one behavior per `it`. Use `qaPerson()`, `qaCompany()`, or the relevant factory so names include this run's `getQaRunId()`. Define new prefixes in `lib/testData.js` and verify leftover cleanup can find them by id or run label. Use `/objects/messageCampaigns` for the campaign list and `/object/messageCampaign/{id}` for an individual campaign.
 
-Use `this.skip('…')` only while automation is genuinely not implemented yet — do not weaken assertions. **TC-025–TC-029** assert correct product behavior and should **fail** when the app is wrong (not skip once implemented). **TC-028** uses `lib/metadataApi.js` + `TWENTY_METADATA_FIELD_ID`; **TC-029** uses `TWENTY_DASHBOARD_PAGINATION_URL` and dashboard widget setup from the case.
+Skip a scenario only when a required, documented environment prerequisite is missing or when the scenario is explicitly tracked as pending implementation. For TC-039–TC-041, skip in `before()` if `TWENTY_MEMBER_EMAIL` or `TWENTY_MEMBER_PASSWORD` is missing. Use a Mocha-compatible mechanism and make the reason visible in the run output. When the prerequisites are present, unexpected product behavior, failed setup, and failed assertions must surface as failures.
+
+**TC-025–TC-029** assert correct product behavior and should **fail** when the app is wrong. **TC-028** uses `lib/metadataApi.js` + `TWENTY_METADATA_FIELD_ID`; **TC-029** uses `TWENTY_DASHBOARD_PAGINATION_URL` and dashboard widget setup from the case.
 
 ## UI locators
 
@@ -96,7 +98,7 @@ When the relevant HTML is available, use an exact selector. If the DOM is unknow
 
 ## Review
 
-Review only the tests selected by the user. If none are identified, ask. Read the relevant written cases, page objects, and helpers used by those tests. Apply the sections above to existing selectors as well as new ones.
+Review only the tests selected by the user. If none are identified, ask. Read the relevant written cases, page objects, and helpers used by those tests. Apply the sections above to existing selectors as well as new ones. When the relevant HTML is unavailable during review, describe what to inspect before suggesting an exact replacement selector.
 
 Report issues that can cause incorrect results, unstable tests, or leftover data. Use plain English and put serious findings first.
 

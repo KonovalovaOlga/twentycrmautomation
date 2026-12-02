@@ -17,6 +17,7 @@ const {
   dismissCreateForm,
   FORM_CREATE_BUTTON,
 } = require('../lib/listActions');
+const { peopleApi } = require('../lib/twentyApi');
 const { CommandMenu } = require('./commandMenu');
 
 const CREATE_PERSON_BUTTON = By.css('button[aria-label="Create Person"]');
@@ -78,6 +79,7 @@ class PeoplePage {
       CREATE_PERSON_BUTTON,
       fullName,
       email,
+      'person',
     );
     try {
       await this.driver.wait(async () => pageHasText(this.driver, fullName), 8000);
@@ -229,14 +231,7 @@ class PeoplePage {
     if (!recordId) {
       return;
     }
-    await this.driver.get(`${BASE_URL}/object/person/${recordId}`);
-    await this.driver.wait(until.urlContains('/object/person/'), 15000);
-    const menu = new CommandMenu(this.driver);
-    try {
-      await menu.deleteCurrentRecord('Delete Person');
-    } catch {
-      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
-    }
+    await peopleApi.remove(recordId);
   }
 
   async selectCompanyInCreateForm(companyName) {

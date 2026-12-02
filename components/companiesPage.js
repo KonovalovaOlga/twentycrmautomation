@@ -1,6 +1,6 @@
 // Companies list and company record.
 
-const { By, Key, until } = require('selenium-webdriver');
+const { By, until } = require('selenium-webdriver');
 const { clickVisible, firstVisible } = require('../lib/visible');
 const { BASE_URL } = require('../config');
 const { openPage } = require('../lib/visible');
@@ -12,7 +12,7 @@ const {
   firstRowIdContaining,
   changeRecordTitle,
 } = require('../lib/listActions');
-const { CommandMenu } = require('./commandMenu');
+const { companiesApi } = require('../lib/twentyApi');
 
 const CREATE_COMPANY_BUTTON = By.css('button[aria-label="Create Company"]');
 
@@ -27,7 +27,7 @@ class CompaniesPage {
 
   async createCompanyWithName(name) {
     await this.open();
-    await createNamedRecord(this.driver, CREATE_COMPANY_BUTTON, name);
+    await createNamedRecord(this.driver, CREATE_COMPANY_BUTTON, name, undefined, 'company');
     try {
       await this.driver.wait(async () => pageHasText(this.driver, name), 8000);
     } catch (error) {
@@ -114,14 +114,7 @@ class CompaniesPage {
     if (!recordId) {
       return;
     }
-    await this.driver.get(`${BASE_URL}/object/company/${recordId}`);
-    await this.driver.wait(until.urlContains('/object/company/'), 15000);
-    const menu = new CommandMenu(this.driver);
-    try {
-      await menu.deleteCurrentRecord('Delete Company');
-    } catch {
-      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
-    }
+    await companiesApi.remove(recordId);
   }
 }
 

@@ -1,6 +1,6 @@
 ---
-name: testcases-agent
-description: Proposes UI or HTTP API test cases and identifies coverage gaps for Twenty CRM. Use for test case design or when invoked as /testcases-agent.
+name: testcases-create-agent
+description: Proposes UI or HTTP API test cases and identifies coverage gaps for Twenty CRM. Use for test case design or when invoked as /testcases-create-agent.
 model: inherit
 readonly: true
 ---

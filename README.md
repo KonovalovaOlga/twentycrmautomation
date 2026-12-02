@@ -47,14 +47,14 @@ This project uses JavaScript and Mocha, with Selenium WebDriver for Chrome UI te
    | `TWENTY_EMAIL` and `TWENTY_PASSWORD` | Credentials for your dedicated QA user. |
    | `TWENTY_API_KEY` | A key from **Settings → Developers → API → Create key**. Save it when Twenty displays it. |
 
-5. Run either suite.
+5. Create the two QA roles in **Settings → Members**. The first workspace user is **Admin**: set that profile name to **Admin QA** and put the account in `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Then invite a second user with role **Member**, complete signup, set the profile name to **Member QA**, and put that account in `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD`. Keep at least one **Admin**. Member cases (TC-039–TC-041) skip if the Member credentials are missing.
+
+6. Run either suite.
 
    ```bash
    npm run test:ui
    npm run test:api
    ```
-
-6. Create the two QA roles in **Settings → Members**. The first workspace user is **Admin**: set that profile name to **Admin QA** and put the account in `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Then invite a second user with role **Member**, complete signup, set the profile name to **Member QA**, and put that account in `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD`. Keep at least one **Admin**. Member cases (TC-039–TC-041) skip if the Member credentials are missing.
 
 `npm test` runs the UI suite. Chrome runs headless by default. Use `HEADLESS=0 npm run test:ui` to watch the browser. Mocha prints results in the terminal and writes `reports/report.md` and `reports/report.log`. Keep `.env` out of Git.
 
@@ -91,6 +91,6 @@ I use Cursor to propose test cases and review automation. I choose which risks t
 
 - The suites target one dedicated local workspace on Twenty v2.58.0. Both suites currently run locally.
 - Most UI tests share one Chrome session. Login, guest, and Member scenarios open fresh sessions.
-- API tests clean up their own records. The UI suite also includes `tc999` to remove leftover QA data. Use a dedicated test workspace.
+- Tests delete records they create by id. After the suite, leftover records from this run are removed by those ids, then by this run's unique label. Use a dedicated test workspace.
 - A full API run can hit HTTP 429. If that happens, wait before rerunning the affected test file.
 - The report scripts prune local run reports older than 10 days.
