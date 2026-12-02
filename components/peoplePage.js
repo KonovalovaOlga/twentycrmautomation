@@ -343,6 +343,27 @@ class PeoplePage {
     await menu.chooseAction('Merge', 'Merge People', { keepSelection: true });
   }
 
+  async openCommandMenuForMerge() {
+    const menu = new CommandMenu(this.driver);
+    if (await menu.hasVisibleAction('Merge People', 2000)) {
+      return;
+    }
+    const search = await menu.open({ keepSelection: true });
+    await search.click();
+    await search.clear();
+    await search.sendKeys('Merge');
+  }
+
+  async commandMenuShowsMergePeople() {
+    const menu = new CommandMenu(this.driver);
+    return menu.hasVisibleAction('Merge People');
+  }
+
+  async clickMergePeopleCommand() {
+    const menu = new CommandMenu(this.driver);
+    await menu.clickAction('Merge People');
+  }
+
   async mergePanelIsOpen() {
     try {
       await firstVisible(this.driver, MERGE_SETTINGS_TAB, 5000);

@@ -37,20 +37,37 @@ class CommandMenu {
     return firstVisible(this.driver, COMMAND_SEARCH_INPUT, 10000);
   }
 
+  actionLocator(optionLabel) {
+    const label = JSON.stringify(optionLabel);
+    return By.xpath(
+      `//*[(self::button or self::a or @role='button' or @role='menuitem')][normalize-space()=${label} or contains(normalize-space(), ${label})] | //*[normalize-space()=${label}]`,
+    );
+  }
+
+  async hasVisibleAction(optionLabel, timeoutMs = 10000) {
+    try {
+      await firstVisible(this.driver, this.actionLocator(optionLabel), timeoutMs);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async clickAction(optionLabel) {
+    const option = await firstVisible(
+      this.driver,
+      this.actionLocator(optionLabel),
+      10000,
+    );
+    await option.click();
+  }
+
   async chooseAction(searchText, optionLabel, { keepSelection = false } = {}) {
     const search = await this.open({ keepSelection });
     await search.click();
     await search.clear();
     await search.sendKeys(searchText);
-
-    const option = await firstVisible(
-      this.driver,
-      By.xpath(
-        `//button[normalize-space()=${JSON.stringify(optionLabel)} or contains(normalize-space(), ${JSON.stringify(optionLabel)})]`,
-      ),
-      10000,
-    );
-    await option.click();
+    await this.clickAction(optionLabel);
   }
 
   async deleteCurrentRecord(deleteButtonText) {

@@ -315,6 +315,33 @@ function commandForSuite(suite) {
   return joined ? `npx mocha ${joined}` : 'Unknown';
 }
 
+function argvLooksFiltered() {
+  const joined = process.argv.join(' ');
+  return /\s(--grep|-g|--fgrep|--invert)\b/.test(joined);
+}
+
+function isTargetedRun(suite, command, summary = {}, existing = null) {
+  if (command !== `npm run test:${suite}`) {
+    return true;
+  }
+  if (argvLooksFiltered()) {
+    return true;
+  }
+  const previous = existing?.original;
+  if (!previous) {
+    return false;
+  }
+  const previousCount =
+    (previous.productPassed || 0) +
+    (previous.productFailed || 0) +
+    (previous.pending || 0);
+  const currentCount =
+    (summary.productPassed || 0) +
+    (summary.productFailed || 0) +
+    (summary.pending || 0);
+  return previousCount >= 10 && currentCount < previousCount / 2;
+}
+
 function isCleanupTest(test) {
   const file = test?.file || '';
   const title = typeof test?.fullTitle === 'function' ? test.fullTitle() : '';
@@ -380,6 +407,9 @@ function triageStatus(testId, error) {
   }
   if (match.status === 'pending') {
     return 'Confirmed product defect · Report pending';
+  }
+  if (match.status === 'not-product') {
+    return 'Not a product defect';
   }
   if (match.status === 'confirmed' && match.bugId && match.report) {
     const href = reportHref(match.report);
@@ -499,19 +529,27 @@ function recordMochaRun({ stats, tests, output }) {
   }
 
   const current = gitSnapshot();
-  const existing = state.suites[suite];
-  if (!existing || !existing.original) {
+  if (!state.suites[suite]) {
     state.suites[suite] = {
-      original: { ...run, git: current },
+      original: null,
       reruns: [],
     };
-  } else {
-    const previous = existing.original.git || state.gitAtStart || { commit: 'Unknown', uncommittedTestFiles: [] };
+  }
+  const existing = state.suites[suite];
+  const previousGit =
+    existing.original?.git || state.gitAtStart || { commit: 'Unknown', uncommittedTestFiles: [] };
+  const recorded = {
+    ...run,
+    git: current,
+  };
+  if (isTargetedRun(suite, run.command, summary, existing)) {
+    existing.reruns = existing.reruns || [];
     existing.reruns.push({
-      ...run,
-      codeChanged: snapshotEqual(previous, current) ? 'no' : 'yes',
-      git: current,
+      ...recorded,
+      codeChanged: snapshotEqual(previousGit, current) ? 'no' : 'yes',
     });
+  } else {
+    existing.original = recorded;
   }
 
   saveState(state);
@@ -529,14 +567,8 @@ function suiteRow(label, command, record) {
   return `| ${label} (\`${record.command || command}\`) | ${passed} | ${failed} | ${record.pending} | ${formatDuration(record.durationMs)} |`;
 }
 
-function latestRecord(suiteState) {
-  if (!suiteState?.original) {
-    return null;
-  }
-  if (suiteState.reruns?.length) {
-    return suiteState.reruns[suiteState.reruns.length - 1];
-  }
-  return suiteState.original;
+function fullRunRecord(suiteState) {
+  return suiteState?.original || null;
 }
 
 function uiNote(record) {
@@ -574,14 +606,14 @@ function renderReport(state) {
   const env = state.env || {};
   const ui = state.suites?.ui;
   const api = state.suites?.api;
-  const uiLatest = latestRecord(ui);
-  const apiLatest = latestRecord(api);
+  const uiFull = fullRunRecord(ui);
+  const apiFull = fullRunRecord(api);
   const commands = [];
-  if (ui?.original) {
-    commands.push(`\`${ui.original.command}\``);
+  if (uiFull) {
+    commands.push(`\`${uiFull.command}\``);
   }
-  if (api?.original) {
-    commands.push(`\`${api.original.command}\``);
+  if (apiFull) {
+    commands.push(`\`${apiFull.command}\``);
   }
 
   const uncommitted = env.uncommittedTestFiles || [];
@@ -605,33 +637,29 @@ function renderReport(state) {
     '',
     'Full Mocha output: [report.log](report.log). Secrets were stripped from the saved log.',
     '',
-    '## Results',
+    '## Full run',
+    '',
+    'Counts come from the last complete `npm run test:ui` / `npm run test:api`. A one-file or `--grep` rerun does not replace these numbers.',
     '',
     '| Suite | Passed | Failed | Pending | Duration |',
     '|-------|--------|--------|---------|----------|',
-    suiteRow('UI', 'npm run test:ui', uiLatest),
-    suiteRow('API', 'npm run test:api', apiLatest),
+    suiteRow('UI', 'npm run test:ui', uiFull),
+    suiteRow('API', 'npm run test:api', apiFull),
     '',
   ];
 
-  const note = uiNote(uiLatest);
+  const note = uiNote(uiFull);
   if (note) {
     lines.push(note, '');
   }
 
   lines.push('## Failures', '');
   const failureBlocks = [
-    ...failureLines(ui?.original, 'UI initial run'),
-    ...failureLines(api?.original, 'API initial run'),
+    ...failureLines(uiFull, 'UI full run'),
+    ...failureLines(apiFull, 'API full run'),
   ];
   if (failureBlocks.length) {
     lines.push(...failureBlocks);
-    if (ui?.original?.failures?.length && uiLatest && uiLatest !== ui.original && !uiLatest.failures?.length) {
-      lines.push('The latest UI run had no failures. The initial failures above are kept.', '');
-    }
-    if (api?.original?.failures?.length && apiLatest && apiLatest !== api.original && !apiLatest.failures?.length) {
-      lines.push('The latest API run had no failures. The initial failures above are kept.', '');
-    }
   } else {
     lines.push('None.', '');
   }
@@ -642,13 +670,27 @@ function renderReport(state) {
     ...(ui?.reruns || []).map((run, index) => ({ suite: 'UI', run, index })),
     ...(api?.reruns || []).map((run, index) => ({ suite: 'API', run, index })),
   ];
-  lines.push('## Reruns', '');
+  lines.push('## Targeted reruns', '');
   if (!reruns.length) {
     lines.push('None.', '');
   } else {
+    lines.push(
+      '| Suite | Command | Passed | Failed | Pending | Duration |',
+      '|-------|---------|--------|--------|---------|----------|',
+    );
+    for (const item of reruns) {
+      const passed =
+        Number.isInteger(item.run.productPassed) ? item.run.productPassed : item.run.passed;
+      const failed =
+        Number.isInteger(item.run.productFailed) ? item.run.productFailed : item.run.failed;
+      lines.push(
+        `| ${item.suite} | \`${item.run.command}\` | ${passed} | ${failed} | ${item.run.pending} | ${formatDuration(item.run.durationMs)} |`,
+      );
+    }
+    lines.push('');
     for (const item of reruns) {
       lines.push(
-        `### ${item.suite} rerun ${item.index + 1}`,
+        `### ${item.suite} targeted rerun ${item.index + 1}`,
         '',
         `Date: ${item.run.at || 'Unknown'}`,
         `Command: \`${item.run.command}\``,
@@ -657,7 +699,7 @@ function renderReport(state) {
         '',
       );
       if (item.run.failures?.length) {
-        lines.push(...failureLines(item.run, 'Rerun failures'));
+        lines.push(...failureLines(item.run, 'Targeted rerun failures'));
       }
     }
   }
@@ -721,5 +763,6 @@ module.exports = {
   recordCleanupIssues,
   refreshPublishedReport,
   triageStatus,
+  isTargetedRun,
   redact,
 };

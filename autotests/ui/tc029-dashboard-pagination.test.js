@@ -2,28 +2,38 @@ const assert = require('node:assert/strict');
 const { By } = require('selenium-webdriver');
 const { getDriver } = require('../../lib/browser');
 const { BASE_URL } = require('../../config');
-const { firstVisible } = require('../../lib/visible');
+const { DashboardsPage } = require('../../components/dashboardsPage');
 const { runStep } = require('../../lib/stepFail');
 
 const TC = 'TC-029';
-const NEXT_BUTTON = By.xpath(
-  "//button[contains(.,'Next') or @aria-label='Next' or normalize-space()='Next']",
-);
 const ROW_NAME = By.css("table tbody tr a, [role='row'] a");
+
+function configuredDashboardPath() {
+  const raw = String(process.env.TWENTY_DASHBOARD_PAGINATION_URL || '').trim();
+  if (!raw || raw.includes('{') || raw.includes('}')) {
+    return '';
+  }
+  return raw;
+}
 
 describe('TC-029 Dashboard custom pagination', function () {
   let driver;
   let dashboardPath;
+  let dashboards;
 
   before(function () {
-    dashboardPath = process.env.TWENTY_DASHBOARD_PAGINATION_URL;
+    dashboardPath = configuredDashboardPath();
     if (!dashboardPath) {
       this.skip(`${TC}: set TWENTY_DASHBOARD_PAGINATION_URL in .env`);
     }
   });
 
   before(async function () {
+    if (!dashboardPath) {
+      return;
+    }
     driver = await getDriver();
+    dashboards = new DashboardsPage(driver);
     const url = dashboardPath.startsWith('http')
       ? dashboardPath
       : `${BASE_URL}${dashboardPath}`;
@@ -45,9 +55,20 @@ describe('TC-029 Dashboard custom pagination', function () {
   }
 
   it('paginates six QA companies as five on page 1 and one on page 2', async function () {
-    await runStep(TC, 1, 'dashboard company list visible', async () => {
-      await firstVisible(driver, NEXT_BUTTON, 20000);
+    await runStep(TC, 1, 'dashboard record loaded', async () => {
+      await dashboards.waitForDashboardRecord();
     });
+
+    assert.equal(
+      await dashboards.companyListWidgetIsVisible(),
+      true,
+      `${TC} step 1: Company list widget is missing`,
+    );
+    assert.equal(
+      await dashboards.nextIsVisibleInCompanyListWidget(),
+      true,
+      `${TC} step 1: Next is missing from the company list widget`,
+    );
 
     const page1 = await visibleCompanyNames();
     assert.equal(
@@ -57,8 +78,7 @@ describe('TC-029 Dashboard custom pagination', function () {
     );
 
     await runStep(TC, 3, 'click Next', async () => {
-      const next = await firstVisible(driver, NEXT_BUTTON, 10000);
-      await next.click();
+      await dashboards.clickNextOnCompanyList();
     });
 
     const page2 = await visibleCompanyNames();

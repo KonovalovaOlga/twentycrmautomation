@@ -37,7 +37,7 @@ Illustrative examples:
 
 One or two short sentences of what was on screen. Do not paste the Mocha stack or “Mocha recorded”.
 
-[Mocha report — TC-NNN, step n](https://github.com/KonovalovaOlga/twentycrmautomation/blob/main/reports/report.md)
+[Mocha report — TC-NNN, step n](https://github.com/KonovalovaOlga/twentycrmautomation/blob/<commit-sha>/reports/report.md)
 
 ## Expected result
 
@@ -66,7 +66,7 @@ Write what a person would notice, in one or two sentences. Example:
 
 The **Create Person** button was visible in the first tab and missing in the second. The second tab did not show the Welcome page.
 
-[Mocha report — TC-044, step 4](https://github.com/KonovalovaOlga/twentycrmautomation/blob/main/reports/report.md)
+[Mocha report — TC-044, step 4](https://github.com/KonovalovaOlga/twentycrmautomation/blob/<commit-sha>/reports/report.md)
 ```
 
 Do not write captions such as `01 — Mocha failure` or quote the raw `AssertionError`. The Mocha link carries the test ID and step.
@@ -76,6 +76,7 @@ Do not write captions such as `01 — Mocha failure` or quote the raw `Assertion
 - Use the test case for expected behavior. Use the reporter's reproduction notes, screenshots, recordings, or API evidence for actual behavior. Use the Mocha report for the test ID, failing step, and error. A timeout on its own only tells you what the test observed.
 - Treat an explicit confirmation from the user as confirmation of the defect. Ask only for missing details that prevent someone from reproducing it or distinguishing actual from expected behavior.
 - If details are missing, return a draft in chat with specific questions. Save a draft file only when requested and label it `Draft`. Keep drafts out of the confirmed defect index.
+- Pin Mocha evidence to the commit that contains that `reports/report.md`. Use `https://github.com/KonovalovaOlga/twentycrmautomation/blob/<commit-sha>/reports/report.md`, not `blob/main/…`. `main` is overwritten by later runs. Put an approved screenshot in `bug-reports/assets/<BUG-ID>/` and embed it in Actual result so the next suite cannot replace the proof.
 - Include only existing, shareable evidence and working links. Leave out unavailable screenshots. Redact credentials, tokens, and private data. Record local changes alongside the SHA if the source report indicates a modified working tree.
 - Before assigning a new ID, check existing reports for the same observable behavior and conditions. Link additional failing tests to the existing report when they reproduce the same defect. Assign the next available `BUG-NNN` only for a new defect. Keep IDs stable.
 
@@ -87,6 +88,7 @@ Mocha `reports/report.md` labels each failure with a triage status. The status r
 | --- | --- |
 | `Confirmed product defect · BUG-NNN` | The failure matches a documented defect. Link the BUG-ID. |
 | `Confirmed product defect · Report pending` | The owner confirmed the defect and no standalone report exists yet. |
+| `Not a product defect` | The failure matches a known autotest or setup miss, not a product defect. |
 | `Needs investigation` | A new failure, or the same test ID with a **different** symptom than the known mapping. |
 
 Match using **both** the test ID and the recorded symptom in `bug-reports/triage.json` (mirrored in `bug-reports/README.md`). A test ID match alone is not enough. Keep BUG-ID links in the index and `triage.json` so they survive report regeneration.

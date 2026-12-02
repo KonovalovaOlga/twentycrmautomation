@@ -8,7 +8,7 @@ Follow `.cursor/rules/qa-project.mdc` and apply `.cursor/skills/bug-reports-guid
 
 Read the selected entries in `reports/report.md`, the relevant portions of `reports/report.log`, the linked cases and tests, and any reproduction notes or evidence the user provides. Check `bug-reports/` and `bug-reports/triage.json` for duplicates. If no defects or test IDs are selected and the request is ambiguous, ask which ones to use.
 
-Copy reproduction steps from the written case: same numbering and Action text. Put **Preconditions** on a new line after **Environment**. Write a heading that names the observable problem. Keep **Actual result** to one or two short sentences plus `[Mocha report — TC-NNN, step n](https://github.com/KonovalovaOlga/twentycrmautomation/blob/main/reports/report.md)`. Do not paste Mocha stacks.
+Copy reproduction steps from the written case: same numbering and Action text. Put **Preconditions** on a new line after **Environment**. Write a heading that names the observable problem. Keep **Actual result** to one or two short sentences plus a Mocha link to `reports/report.md` at the **commit SHA that stored that report**, not `blob/main`. Embed the approved screenshot from `bug-reports/assets/<BUG-ID>/`. Do not paste Mocha stacks.
 
 If the user confirms the defect but the reproduction details are incomplete, keep that confirmation and ask for the missing observations. Preserve the recorded test result.
 
