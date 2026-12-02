@@ -32,6 +32,7 @@ After editing, report the test command and state that the tests have not been ru
 | REST clients | `lib/twentyApi.js` (`peopleApi`, `companiesApi`, `opportunitiesApi`, `tasksApi`, `createTaskTarget`) |
 | Step errors | `lib/stepFail.js` (`stepFail`, `runStep`, `requireRecord`) |
 | UI cleanup | `lib/createdRecords.js`, `lib/deleteQaRecords.js` (leftover sweep in `autotests/mochaHooks.js`) |
+| Failed UI screenshots | `lib/screenshots.js` → `test-results/screenshots/<run-id>/` (gitignored) |
 | Run report | `reports/report.md`, `reports/report.log` |
 | Report scripts | `scripts/mochaReport.js`, `scripts/reportLib.js`, `scripts/pruneReport.js` |
 
@@ -47,7 +48,7 @@ Use the existing `.env` configuration. Admin: `TWENTY_EMAIL` / `TWENTY_PASSWORD`
 - Existing components and helpers are reused where suitable.
 - Credentials stay out of code and logs.
 
-Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with `getDriver()` for CRM object tests. Use `createDriver()` + `quitDriver()` when the case needs a **fresh session**, **failed login**, **Member user**, or **guest** — do not call `getDriver()` there (examples: TC-030–035, 039–041, 042–045, 047). Tests that need a fresh browser must leave the shared Admin session intact.
+Use Mocha, `selenium-webdriver`, and `assert/strict`. Get the shared driver with `getDriver()` for CRM object tests. After a failed shared-session UI test, the next `getDriver()` starts a new signed-in Chrome instead of recovering Welcome on the broken window. Use `createDriver()` + `quitDriver()` when the case needs a **fresh session**, **failed login**, **Member user**, or **guest** — do not call `getDriver()` there (examples: TC-030–035, 039–041, 042–045, 047). Tests that need a fresh browser must leave the shared Admin session intact.
 
 Page objects: `PeoplePage`, `CompaniesPage`, `OpportunitiesPage`, `CampaignsPage`, `DashboardsPage`, `LoginForm`, `CommandMenu`, `SidebarNav`, `SettingsPage`, `TasksPage`. Login flows: `signInThroughWelcome(caseId, email, password)`, `welcomeToPasswordStep`, `assertSignInBlocked`.
 

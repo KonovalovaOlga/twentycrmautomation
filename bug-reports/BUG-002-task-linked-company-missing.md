@@ -1,30 +1,35 @@
-# BUG-002 — Tasks > Relations > Linked company does not appear on the task
+# BUG-002 — Tasks > Task details > Linked company is missing after saving
 
-**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run), Core REST for record setup.
+**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Commit `3d3506d` with uncommitted test-affecting files listed in the report.
 
 ## Steps to reproduce
 
-1. Create a person, a company, an opportunity, and a task through Core REST (`POST /rest/people`, `/rest/companies`, `/rest/opportunities`, `/rest/tasks`).
-2. Open **Tasks** and open the task by title.
-3. Link the person, company, and opportunity with `POST /rest/taskTargets` (`targetPersonId`, `targetCompanyId`, `targetOpportunityId`).
-4. Refresh the task and open the linked-records / relations list.
+1. `POST /rest/people` with the **Person body** for **TaskLink**; save `id`.
+2. `POST /rest/companies` with **Company body** for **TaskLink**; save `id`.
+3. `POST /rest/opportunities` with **Opportunity body** for **TaskLink**; save `id`.
+4. `POST /rest/tasks` with `{ "title": "<QA task title>" }`; save `taskId`.
+5. Open **Tasks**, open the QA task by title.
+6. `POST /rest/taskTargets` with `{ "taskId", "targetPersonId" }`.
+7. `POST /rest/taskTargets` with `{ "taskId", "targetCompanyId" }`.
+8. `POST /rest/taskTargets` with `{ "taskId", "targetOpportunityId" }`.
+9. Refresh the task; open the relations / linked-records control.
+10. Find the **TaskLink** person by `fullName`.
+11. Find the **TaskLink** company by name.
+12. Find the **TaskLink** opportunity by name.
 
 ## Actual result
 
-The TaskLink person was listed. The TaskLink company was not. Mocha recorded:
+**Relations** showed the TaskLink person only. The TaskLink company was not listed. Step 12 was not reached.
 
-`TC-027 step 11: TaskLink company not listed`
+![Task record with Relations showing only the linked person](assets/BUG-002/task-relations-person-only.png)
 
-The opportunity check (step 12) did not run because the company assertion failed first. All three `taskTarget` POSTs returned HTTP 201.
-
-- [01 — Mocha failure for TC-027 step 11](../reports/report.md)
+[Mocha report — TC-027, step 11](https://github.com/KonovalovaOlga/twentycrmautomation/blob/main/reports/report.md)
 
 ## Expected result
 
-The relations list shows the linked person, company, and opportunity.
+Company is listed as linked.
 
 ## Automation
 
 - [TC-027 — Written case](../testcases/Web/Tasks/Tasks_Relations.md#tc-027-tasks--relations--task-shows-all-three-linked-records)
 - [Automated test](../autotests/ui/tc027-task-relations.test.js)
-- [Run report](../reports/report.md) — 2026-12-02 09:50 PST, commit `06b25a6` with uncommitted test-affecting files listed in the report, failing step 11.

@@ -2,6 +2,7 @@
 
 const Spec = require('mocha/lib/reporters/spec');
 const { recordMochaRun } = require('./reportLib');
+const { setCurrentRunnable } = require('../lib/screenshots');
 
 class MochaReport extends Spec {
   constructor(runner, options) {
@@ -22,6 +23,12 @@ class MochaReport extends Spec {
     super(runner, options);
 
     const tests = [];
+    runner.on('hook', (hook) => {
+      setCurrentRunnable(hook);
+    });
+    runner.on('test', (test) => {
+      setCurrentRunnable(test);
+    });
     runner.on('pass', (test) => {
       tests.push({ state: 'passed', test });
     });

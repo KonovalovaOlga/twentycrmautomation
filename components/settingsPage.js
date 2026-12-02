@@ -6,7 +6,7 @@ const { firstVisible, clickVisible, firstDisplayedWithText, openPage } = require
 
 const SETTINGS_PATH = '/settings';
 const CREATE_API_KEY = By.xpath(
-  "//button[contains(.,'Create API key') or contains(.,'API key')]",
+  "//*[self::a or self::button][contains(normalize-space(.),'Create API key') or contains(normalize-space(.),'+ API key')]",
 );
 
 class SettingsPage {
