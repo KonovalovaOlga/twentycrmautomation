@@ -88,17 +88,37 @@ describe('TC-023 After merge, task from removed contact links to surviving conta
       `${TC} step 3: task not shown on QA Person B`,
     );
 
-    await runStep(TC, 4, 'select both people and open Merge', async () => {
+    await runStep(TC, 4, 'select both people', async () => {
       await people.selectPeopleForMerge(personA.fullName, personB.fullName, {
         searchText: suffix,
       });
-      await people.openMergeRecordsFromCommandMenu();
-      await people.waitForMergePanel();
     });
+
+    await runStep(TC, 4, 'open Command Menu', async () => {
+      await people.openCommandMenuForMerge();
+    });
+
     assert.equal(
-      await people.mergePanelIsOpen(),
+      await people.commandMenuShowsMergePeople(),
       true,
-      `${TC} step 4: merge panel did not open`,
+      `${TC} step 4: Merge People not in Command Menu`,
+    );
+
+    await runStep(TC, 4, 'click Merge People', async () => {
+      await people.clickMergePeopleCommand();
+    });
+
+    let panelOpen = false;
+    try {
+      await people.waitForMergePanel();
+      panelOpen = await people.mergePanelIsOpen();
+    } catch {
+      panelOpen = false;
+    }
+    assert.equal(
+      panelOpen,
+      true,
+      `${TC} step 4: Merge panel did not open after clicking Merge People`,
     );
 
     await runStep(TC, 5, 'merge keeping QA Person A', async () => {

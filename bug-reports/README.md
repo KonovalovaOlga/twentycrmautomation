@@ -1,6 +1,6 @@
 # Defects found by automation
 
-Product defects confirmed from the published Mocha run. Each completed report has one observable symptom. Permanent BUG-ID links live here, in `triage.json`, and in the bug files so they survive Mocha regenerating `reports/report.md`.
+Product defects confirmed from the published Mocha run. Each completed report has one observable symptom. Permanent BUG-ID links live here, in `triage.json`, and in the bug files. Mocha evidence links point at `reports/report.md` in the commit that stored that run, not at `main`.
 
 | ID | Location | Observed behavior | Related tests |
 | --- | --- | --- | --- |
@@ -14,6 +14,13 @@ Match a Mocha failure with **both** the test ID and the recorded symptom. A matc
 
 | Test ID | Known symptom | Triage status |
 | --- | --- | --- |
-| TC-023 | select both people and open Merge | Confirmed product defect · [BUG-001](BUG-001-people-merge-panel-does-not-open.md) |
+| TC-023 | Merge panel did not open after clicking Merge People | Confirmed product defect · [BUG-001](BUG-001-people-merge-panel-does-not-open.md) |
 | TC-027 | TaskLink company not listed | Confirmed product defect · [BUG-002](BUG-002-task-linked-company-missing.md) |
-| TC-029 | dashboard company list visible | Confirmed product defect · [BUG-003](BUG-003-dashboard-next-control-missing.md) |
+| TC-029 | Company list widget is missing | Confirmed product defect · [BUG-003](BUG-003-dashboard-next-control-missing.md) |
+| TC-038 | Create API key control not visible | Not a product defect |
+
+## Checked, not a product defect
+
+**TC-038** — Signed in as **Admin**, **Settings → Developers → API**. The page shows the **API Keys** list and a **+ Create API key** control. It is an `<a href="/settings/developers/apis/new">` link, not a button. Quick Start is still valid: create the key from that control. The published Mocha failure was an autotest miss. The locator now matches `a` or `button`.
+
+![Admin Developers API page with Create API key link](assets/TC-038/create-api-key-link.png)

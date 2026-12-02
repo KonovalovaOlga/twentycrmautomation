@@ -21,6 +21,7 @@ We **do not** mirror `testcases/Web/People/`, `Security/`, etc. in folders. Modu
 ## Commands
 
 ```bash
+npm run test:one -- autotests/ui/tc005-search-after-rename.test.js
 npm run test:ui
 npm run test:api
 HEADLESS=0 npm run test:ui   # show Chrome

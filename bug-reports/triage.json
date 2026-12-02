@@ -2,7 +2,7 @@
   "failures": [
     {
       "testId": "TC-023",
-      "symptom": "select both people and open Merge",
+      "symptom": "Merge panel did not open after clicking Merge People",
       "status": "confirmed",
       "bugId": "BUG-001",
       "report": "bug-reports/BUG-001-people-merge-panel-does-not-open.md"
@@ -16,10 +16,15 @@
     },
     {
       "testId": "TC-029",
-      "symptom": "dashboard company list visible",
+      "symptom": "Company list widget is missing",
       "status": "confirmed",
       "bugId": "BUG-003",
       "report": "bug-reports/BUG-003-dashboard-next-control-missing.md"
+    },
+    {
+      "testId": "TC-038",
+      "symptom": "Create API key control not visible",
+      "status": "not-product"
     }
   ]
 }
