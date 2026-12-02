@@ -1,6 +1,6 @@
 // Opportunities list, record, and stage field.
 
-const { By, Key, until } = require('selenium-webdriver');
+const { By, until } = require('selenium-webdriver');
 const { firstVisible, firstDisplayedWithText, openPage } = require('../lib/visible');
 const {
   createNamedRecord,
@@ -11,8 +11,10 @@ const {
   firstHrefContaining,
   linkTextVisible,
   changeRecordTitle,
+  trackUiCreate,
 } = require('../lib/listActions');
-const { CommandMenu } = require('./commandMenu');
+const { opportunitiesApi } = require('../lib/twentyApi');
+const { parseObjectId } = require('../lib/createdRecords');
 
 const CREATE_OPPORTUNITY_BUTTON = By.css(
   'button[aria-label="Create Opportunity"]',
@@ -65,6 +67,7 @@ class OpportunitiesPage {
     }, 5000);
     await firstVisible(this.driver, CREATE_FORM_CURRENCY, 5000);
     await submitCreateForm(this.driver);
+    await trackUiCreate(this.driver, name, 'opportunity');
     try {
       await this.driver.wait(async () => linkTextVisible(this.driver, name, '/object/opportunity/'), 8000);
     } catch (error) {
@@ -77,7 +80,7 @@ class OpportunitiesPage {
 
   async createOpportunityWithName(name) {
     await this.open();
-    await createNamedRecord(this.driver, CREATE_OPPORTUNITY_BUTTON, name);
+    await createNamedRecord(this.driver, CREATE_OPPORTUNITY_BUTTON, name, undefined, 'opportunity');
     try {
       await this.driver.wait(
         async () => linkTextVisible(this.driver, name, '/object/opportunity/'),
@@ -236,14 +239,11 @@ class OpportunitiesPage {
     if (!href) {
       return;
     }
-    await this.driver.get(href);
-    await this.driver.wait(until.urlContains('/object/opportunity/'), 15000);
-    const menu = new CommandMenu(this.driver);
-    try {
-      await menu.deleteCurrentRecord('Delete Opportunity');
-    } catch {
-      await this.driver.actions().sendKeys(Key.ESCAPE).perform();
+    const recordId = parseObjectId(href, 'opportunity');
+    if (!recordId) {
+      return;
     }
+    await opportunitiesApi.remove(recordId);
   }
 }
 

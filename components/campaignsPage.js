@@ -10,6 +10,8 @@ const {
   changeRecordTitle,
 } = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
+const { trackCreated, parseObjectId } = require('../lib/createdRecords');
+const { messageCampaignsApi } = require('../lib/twentyApi');
 
 const CREATE_CAMPAIGN_BUTTON = By.css('button[aria-label="Create Campaign"]');
 
@@ -26,7 +28,10 @@ class CampaignsPage {
     await this.open();
     await clickVisible(this.driver, CREATE_CAMPAIGN_BUTTON, 20000);
     await this.driver.wait(until.urlContains('/object/messageCampaign/'), 15000);
-    return this.driver.getCurrentUrl();
+    const url = await this.driver.getCurrentUrl();
+    const recordId = parseObjectId(url, 'messageCampaign');
+    trackCreated('messageCampaigns', recordId);
+    return url;
   }
 
   async nameUntitledCampaign(name) {
@@ -41,6 +46,13 @@ class CampaignsPage {
   async deleteByUrl(url) {
     if (!url) {
       return;
+    }
+    const recordId = parseObjectId(url, 'messageCampaign');
+    if (recordId) {
+      const removed = await messageCampaignsApi.remove(recordId);
+      if (removed.status >= 200 && removed.status < 300) {
+        return;
+      }
     }
     await this.driver.get(url);
     await this.driver.wait(until.urlContains('/object/messageCampaign/'), 15000);

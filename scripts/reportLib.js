@@ -14,6 +14,7 @@ const STATE_PATH = path.join(REPORTS_DIR, '.report-state.json');
 
 const TEST_AFFECTING_PREFIXES = [
   'tests/',
+  'autotests/',
   'testcases/',
   'components/',
   'lib/',
@@ -364,12 +365,12 @@ function summarizeTests(tests, stats) {
         cleanupFailed += 1;
       } else {
         productFailed += 1;
+        failures.push({
+          id: testId(item.test),
+          error: errorText(item.err),
+          cause: 'Unknown',
+        });
       }
-      failures.push({
-        id: testId(item.test),
-        error: errorText(item.err),
-        cause: 'Unknown',
-      });
     }
   }
 
@@ -436,7 +437,11 @@ function suiteRow(label, command, record) {
   if (!record) {
     return `| ${label} (\`${command}\`) | Not run | Not run | Not run | Not run |`;
   }
-  return `| ${label} (\`${record.command || command}\`) | ${record.passed} | ${record.failed} | ${record.pending} | ${formatDuration(record.durationMs)} |`;
+  const passed =
+    Number.isInteger(record.productPassed) ? record.productPassed : record.passed;
+  const failed =
+    Number.isInteger(record.productFailed) ? record.productFailed : record.failed;
+  return `| ${label} (\`${record.command || command}\`) | ${passed} | ${failed} | ${record.pending} | ${formatDuration(record.durationMs)} |`;
 }
 
 function latestRecord(suiteState) {
@@ -458,9 +463,7 @@ function uiNote(record) {
   if (!cleanupCount) {
     return '';
   }
-  const cleanupResult =
-    record.cleanupFailed > 0 ? 'Cleanup failed.' : 'Cleanup succeeded.';
-  return `UI: ${caseCount} test case${caseCount === 1 ? '' : 's'} + ${cleanupCount} cleanup check. ${cleanupResult} Mocha printed ${record.passed} passing in this suite because cleanup is included.`;
+  return `UI: ${caseCount} product case${caseCount === 1 ? '' : 's'}. Leftover cleanup is not a product check.`;
 }
 
 function failureLines(record, heading) {

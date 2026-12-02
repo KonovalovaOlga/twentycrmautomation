@@ -15,7 +15,7 @@ Use the prefixes from `lib/testData.js`. The same rules apply in API cases.
 | Opportunity | `QA Opp` | `QA Opp Stage 1730000000-1` |
 | Campaign | `QA Camp` | `QA Camp Del 1730000000-1` |
 
-Give every created name and person email a **unique `{suffix}`** for this run. Person email: `qa.person.{suffix}@example.com`. Do not reuse the same name or email across cases.
+Give every created name and person email a **unique `{suffix}`** for this run (`{runId}-{n}` from `getQaRunId()`). Person email: `qa.person.{suffix}@example.com`. Do not reuse the same name or email across cases.
 
 **Not-found strings** (never create these records): `QA-no-such-person-{suffix}`, `QA-no-such-company-{suffix}`. They are not cleanup prefixes.
 
@@ -56,6 +56,6 @@ The **word after the prefix** (`Old`, `Link`, `Search`, …) is the **`{label}`*
 
 ## Cleanup
 
-Cases that create QA records must delete them even if a check fails. Keep the prefixes above so leftover data is easy to spot. **TC-008:** delete the person and the company. **TC-011:** delete the first person; delete the second only if it was created.
+Cases that create QA records must delete them even if a check fails. Automated tests delete by record id. Leftover records from the same Mocha process are removed by those ids, then by the run label in the name — not by sweeping every `QA Person` / `QA Company` prefix. **TC-008:** delete the person and the company. **TC-011:** delete the first person; delete the second only if it was created.
 
 Do not delete **My First Dashboard** (TC-019, TC-020).

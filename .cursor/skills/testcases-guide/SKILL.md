@@ -85,7 +85,7 @@ No portfolio “examples only” disclaimer. **No emojis** in headings or TOC.
 **Postconditions:** … (optional; end state of the scenario, not teardown instructions)
 ```
 
-Do **not** add: **Cleanup**, **Status**, **Estimate**, **Assigned To**, **Execution Status**, **General Expected Result**, or **Defects** unless I explicitly ask. Teardown belongs in automation (`after()`, `tc999`, API `after` hooks) per [`QA_Data_and_UI_Conventions.md`](../../testcases/00-docs/QA_Data_and_UI_Conventions.md), not in the case file.
+Do **not** add: **Cleanup**, **Status**, **Estimate**, **Assigned To**, **Execution Status**, **General Expected Result**, or **Defects** unless I explicitly ask. Teardown belongs in automation (`after()` by id, leftover sweep in `mochaHooks`, API `after` hooks) per [`QA_Data_and_UI_Conventions.md`](../../testcases/00-docs/QA_Data_and_UI_Conventions.md), not in the case file.
 
 **Expected Result** rows state **correct** product behavior (what should happen). Do not weaken expectations with hedging footnotes.
 
@@ -108,6 +108,6 @@ Hybrid cases are allowed (UI steps + REST checks). Put them under **Web** if the
 
 ## Writing rules
 
-- English only. Short steps. Runnable alone. Do not add **Cleanup** to cases; the repo cleans QA data in tests and `tc999`.
+- English only. Short steps. Runnable alone. Do not add **Cleanup** to cases; the repo deletes QA data by id in tests and leftover records by this run's label.
 - If behavior depends on settings, state that in **Preconditions** and write **Expected Result** for this workspace (pinned Twenty version in README), not “may vary”.
 - When proposing cases in chat, wait for my review. Do not edit repo files or write automation unless I ask to apply the cases to the repository.
