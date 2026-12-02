@@ -10,7 +10,8 @@ I test software with the healthy suspicion it deserves.
 | --- | --- |
 | [UI · Search after renaming a contact](autotests/ui/tc005-search-after-rename.test.js) | Selenium verifies that the contact is searchable by its new name. |
 | [API · Delete a company linked to a deal](autotests/api/api013-opportunity-after-company-delete.test.js) | The test verifies that the deal survives and its company link is cleared. |
-| [Published run report](reports/report.md) | The report identifies the tested commit and records 22 UI scenarios, one cleanup check, and 15 API scenarios. It predates the current 50-scenario UI suite. |
+| [Published run report](reports/report.md) | The 2 December 2026 report identifies the tested commit on Twenty v2.58.0. It records 50 UI scenarios (44 passed, 6 failed) and 15 API scenarios (all passed). Leftover cleanup is not counted as a product check. |
+| [Defects found by automation](bug-reports/README.md) | Five confirmed defects from that UI run: [BUG-001](bug-reports/BUG-001-people-merge-panel-does-not-open.md) merge panel does not open; [BUG-002](bug-reports/BUG-002-task-linked-company-missing.md) linked company missing on a task; [BUG-003](bug-reports/BUG-003-dashboard-next-control-missing.md) dashboard Next control missing; [BUG-004](bug-reports/BUG-004-admin-create-api-key-missing.md) Create API key not shown for Admin; [BUG-005](bug-reports/BUG-005-second-tab-create-person-missing.md) Create Person missing in a second tab. |
 
 ## About Me
 
@@ -46,6 +47,8 @@ This project uses JavaScript and Mocha, with Selenium WebDriver for Chrome UI te
    | `BASE_URL` | Your local Twenty URL, usually `http://localhost:3000`. |
    | `TWENTY_EMAIL` and `TWENTY_PASSWORD` | Credentials for your dedicated QA user. |
    | `TWENTY_API_KEY` | A key from **Settings → Developers → API → Create key**. Save it when Twenty displays it. |
+   | `TWENTY_METADATA_FIELD_ID` | Optional. TC-028: the `id` of a required relation field (`isNullable: false`) from **Settings → Data model**. The case skips if this is empty. |
+   | `TWENTY_DASHBOARD_PAGINATION_URL` | Optional. TC-029: path to a dashboard with a company list widget, **page size 5**, and a **Next** control — not **My First Dashboard**. Example: `/object/dashboard/{dashboardUuid}`. The case skips if this is empty. If **Next** is missing, the check fails because the widget is not paginating. Seed six QA companies on that widget so page 1 has five rows and page 2 has one. |
 
 5. Create the two QA roles in **Settings → Members**. The first workspace user is **Admin**: set that profile name to **Admin QA** and put the account in `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Then invite a second user with role **Member**, complete signup, set the profile name to **Member QA**, and put that account in `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD`. Keep at least one **Admin**. Member cases (TC-039–TC-041) skip if the Member credentials are missing.
 
@@ -79,6 +82,7 @@ I use UI tests for behavior users see, such as search results, and API tests for
 | --- | --- |
 | [`testcases/`](testcases/) | Written scenarios and [shared QA conventions](testcases/00-docs/README.md). |
 | [`autotests/`](autotests/) | Mocha suites for [UI](autotests/ui/) and [API](autotests/api/) checks. |
+| [`bug-reports/`](bug-reports/) | Completed product defects found by automation. |
 | [`components/`](components/) | Page objects for interacting with the UI. |
 | [`lib/`](lib/) | Browser setup, waits, synthetic test data, API clients, and cleanup. |
 | [`config/`](config/) | Environment loading and base URL configuration. |
@@ -91,6 +95,6 @@ I use Cursor to propose test cases and review automation. I choose which risks t
 
 - The suites target one dedicated local workspace on Twenty v2.58.0. Both suites currently run locally.
 - Most UI tests share one Chrome session. Login, guest, and Member scenarios open fresh sessions.
-- Tests delete records they create by id. After the suite, leftover records from this run are removed by those ids, then by this run's unique label. Use a dedicated test workspace.
+- Tests delete records they create by id. After the suite, leftover records from this run are removed by those ids, then by this run's unique label. Records that are already gone are ignored. Other leftover-cleanup failures are printed after the suite and listed in the report; they are not product cases. Use a dedicated test workspace.
 - A full API run can hit HTTP 429. If that happens, wait before rerunning the affected test file.
 - The report scripts prune local run reports older than 10 days.
