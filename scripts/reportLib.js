@@ -21,6 +21,7 @@ const TEST_AFFECTING_PREFIXES = [
   'config/',
 ];
 const TEST_AFFECTING_FILES = new Set(['package.json', 'package-lock.json']);
+const TRIAGE_PATH = path.join(ROOT, 'bug-reports', 'triage.json');
 
 function ensureReportsDir() {
   fs.mkdirSync(REPORTS_DIR, { recursive: true });
@@ -346,6 +347,47 @@ function errorText(err) {
   return message || 'Unknown';
 }
 
+function loadTriageEntries() {
+  if (!fs.existsSync(TRIAGE_PATH)) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(TRIAGE_PATH, 'utf8'));
+    return Array.isArray(parsed.failures) ? parsed.failures : [];
+  } catch {
+    return [];
+  }
+}
+
+function reportHref(reportPath) {
+  if (!reportPath) {
+    return '';
+  }
+  const abs = path.resolve(ROOT, reportPath);
+  const rel = path.relative(REPORTS_DIR, abs).replaceAll('\\', '/');
+  return rel;
+}
+
+function triageStatus(testId, error) {
+  const message = String(error || '');
+  const entries = loadTriageEntries().filter((entry) => entry.testId === testId);
+  const match = entries.find(
+    (entry) =>
+      entry.symptom && message.toLowerCase().includes(String(entry.symptom).toLowerCase()),
+  );
+  if (!match) {
+    return 'Needs investigation';
+  }
+  if (match.status === 'pending') {
+    return 'Confirmed product defect · Report pending';
+  }
+  if (match.status === 'confirmed' && match.bugId && match.report) {
+    const href = reportHref(match.report);
+    return `Confirmed product defect · [${match.bugId}](${href})`;
+  }
+  return 'Needs investigation';
+}
+
 function summarizeTests(tests, stats) {
   let productPassed = 0;
   let productFailed = 0;
@@ -366,10 +408,12 @@ function summarizeTests(tests, stats) {
         cleanupFailed += 1;
       } else {
         productFailed += 1;
+        const id = testId(item.test);
+        const error = errorText(item.err);
         failures.push({
-          id: testId(item.test),
-          error: errorText(item.err),
-          cause: 'Unknown',
+          id,
+          error,
+          triage: triageStatus(id, error),
         });
       }
     }
@@ -511,10 +555,16 @@ function failureLines(record, heading) {
   if (!record?.failures?.length) {
     return [];
   }
-  const lines = [`### ${heading}`, '', '| ID | Error | Cause |', '|----|-------|-------|'];
+  const lines = [
+    `### ${heading}`,
+    '',
+    '| ID | Error | Triage status |',
+    '|----|-------|---------------|',
+  ];
   for (const failure of record.failures) {
     const error = String(failure.error).replaceAll('|', '\\|');
-    lines.push(`| ${failure.id} | ${error} | ${failure.cause || 'Unknown'} |`);
+    const triage = triageStatus(failure.id, failure.error).replaceAll('|', '\\|');
+    lines.push(`| ${failure.id} | ${error} | ${triage} |`);
   }
   lines.push('');
   return lines;
@@ -652,6 +702,15 @@ function writeReportFiles(state) {
   fs.writeFileSync(LOG_PATH, renderLog(state));
 }
 
+function refreshPublishedReport() {
+  if (!fs.existsSync(STATE_PATH)) {
+    return { action: 'missing-state' };
+  }
+  const state = loadState();
+  writeReportFiles(state);
+  return { action: 'refreshed' };
+}
+
 module.exports = {
   MAX_AGE_DAYS,
   MD_PATH,
@@ -660,5 +719,7 @@ module.exports = {
   pruneReport,
   recordMochaRun,
   recordCleanupIssues,
+  refreshPublishedReport,
+  triageStatus,
   redact,
 };

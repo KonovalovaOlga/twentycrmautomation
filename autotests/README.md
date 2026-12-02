@@ -14,6 +14,8 @@ We **do not** mirror `testcases/Web/People/`, `Security/`, etc. in folders. Modu
 **Exceptions**
 
 - Leftover cleanup is not a product case. `mochaHooks.js` deletes remaining records by tracked id, then by this run's label. Already-deleted records are ignored; other cleanup failures are printed and listed in the report.
+- Failed UI tests save a PNG under `test-results/screenshots/<run-id>/` before suite `after()` teardown. Passing UI tests and API runs do not. The path is printed with the failure.
+- If a shared-session UI test fails, the next `getDriver()` opens a new signed-in Chrome. Isolated login/Member/guest sessions still use `createDriver()`.
 - Login / guest cases that must not use the shared Admin session use `createDriver()` from `lib/browser.js` and `quitDriver()` in `after()` — they never call `getDriver()` for setup.
 
 ## Commands

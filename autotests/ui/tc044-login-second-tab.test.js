@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { createDriver, quitDriver } = require('../../lib/browser');
 const { LoginForm } = require('../../components/loginForm');
 const { PeoplePage } = require('../../components/peoplePage');
-const { requireEnv, BASE_URL } = require('../../config');
+const { requireEnv } = require('../../config');
 const { runStep } = require('../../lib/stepFail');
 
 const TC = 'TC-044';
@@ -23,14 +23,19 @@ describe('TC-044 Second tab reuses session', function () {
 
   it('Tab B opens People without Welcome', async function () {
     const login = new LoginForm(driver);
+    const people = new PeoplePage(driver);
+
     await runStep(TC, 1, 'People in tab A', async () => {
-      await new PeoplePage(driver).open();
+      await people.open();
     });
     assert.equal(await login.isCreatePersonAvailable(), true, `${TC} step 1: Create Person in tab A`);
 
     const tabA = await driver.getWindowHandle();
     await driver.switchTo().newWindow('tab');
-    await driver.get(`${BASE_URL}/objects/people`);
+
+    await runStep(TC, 2, 'People in tab B', async () => {
+      await people.open();
+    });
 
     const url = await driver.getCurrentUrl();
     assert.equal(url.includes('/welcome'), false, `${TC} step 3: tab B on welcome`);
