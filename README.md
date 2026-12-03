@@ -64,13 +64,13 @@ This project uses JavaScript and Mocha, with Selenium WebDriver for Chrome UI te
 
 `npm test` runs the UI suite. Chrome runs headless by default. Use `HEADLESS=0 npm run test:ui` to watch the browser. Mocha prints results in the terminal and writes `reports/report.md` and `reports/report.log`. A one-file command is recorded as a targeted rerun and does not replace the full-run counts. Keep `.env` out of Git.
 
-With only Admin credentials and `TWENTY_API_KEY`, Mocha marks **5 UI cases `pending`**: [TC-028](testcases/Web/README.md) needs `TWENTY_METADATA_FIELD_ID`, [TC-029](testcases/Web/Dashboards/Dashboards_Custom_Component.md) needs `TWENTY_DASHBOARD_PAGINATION_URL`, and [TC-039–TC-041](testcases/Web/User_Roles/Member_Access.md) need `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD`. Fill those optional variables to run them.
+With only Admin credentials and `TWENTY_API_KEY`, Mocha marks **6 UI cases `pending`**: [TC-028](testcases/Web/README.md) needs `TWENTY_METADATA_FIELD_ID`, [TC-029](testcases/Web/Dashboards/Dashboards_Custom_Component.md) needs `TWENTY_DASHBOARD_PAGINATION_URL`, [TC-039–TC-041](testcases/Web/User_Roles/Member_Access.md) need `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD`, and [TC-053](testcases/Web/Custom_Objects/Custom_Object_Task_Relation.md) needs `TWENTY_CUSTOM_OBJECT_PATH` and `TWENTY_CUSTOM_OBJECT_RECORD_NAME`. Fill those optional variables to run them.
 
 ## Test Coverage
 
 | Suite | Scenarios | Coverage |
 | --- | --- | --- |
-| UI | 50 · TC-001–TC-050 | People, Companies, Opportunities, Dashboards, Campaigns, Tasks, Settings, login, roles, and navigation. |
+| UI | 53 · TC-001–TC-053 | People, Companies, Opportunities, Dashboards, Campaigns, Tasks, Settings, login, roles, navigation, and custom objects. |
 | API | 15 · API-001–API-015 | Record creation and retrieval, authentication errors, field selection, linked records, batch creation, duplicate emails, and deletion. |
 
 | Risk | What the test checks | Case catalog | Code |

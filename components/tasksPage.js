@@ -144,6 +144,120 @@ class TasksPage {
     }
     return parts.join(', ') || 'none';
   }
+
+  async openDueDatePicker() {
+    const field = await firstVisible(
+      this.driver,
+      By.css('[data-testid="record-fields-widget"] [id$="-dueAt"]'),
+      15000,
+    );
+    await this.driver.executeScript(
+      'arguments[0].scrollIntoView({block: "center"});',
+      field,
+    );
+    await field.click();
+    const overlay = await this.driver.wait(async () => {
+      const children = await field.findElements(By.css('div, button, input'));
+      if (children.length === 0) {
+        return false;
+      }
+      const last = children[children.length - 1];
+      try {
+        return (await last.isDisplayed()) ? last : false;
+      } catch (error) {
+        if (error.name !== 'StaleElementReferenceError') {
+          throw error;
+        }
+        return false;
+      }
+    }, 8000);
+    await this.driver.actions().move({ origin: overlay }).click().perform();
+    await this.waitForCalendar();
+  }
+
+  async waitForCalendar() {
+    await this.driver.wait(async () => {
+      const header = await this.calendarHeaderText();
+      return Boolean(header);
+    }, 10000);
+  }
+
+  async calendarHeaderText() {
+    return this.driver.executeScript(`
+      const nodes = [...document.querySelectorAll('div, section, aside')];
+      const matches = nodes.filter((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.width < 80 || rect.height < 80) {
+          return false;
+        }
+        const text = node.innerText || '';
+        return (
+          /\\bMo\\b/.test(text) &&
+          /\\bSu\\b/.test(text) &&
+          /Clear/i.test(text) &&
+          text.length < 1500
+        );
+      });
+      if (!matches.length) {
+        return '';
+      }
+      matches.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
+      return (matches[0].innerText || '').replace(/\\s+/g, ' ').trim();
+    `);
+  }
+
+  async clickNextMonth() {
+    const clicked = await this.driver.executeScript(`
+      const nodes = [...document.querySelectorAll('div, section, aside')];
+      const matches = nodes.filter((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.width < 80 || rect.height < 80) {
+          return false;
+        }
+        const text = node.innerText || '';
+        return (
+          /\\bMo\\b/.test(text) &&
+          /\\bSu\\b/.test(text) &&
+          /Clear/i.test(text) &&
+          text.length < 1500
+        );
+      });
+      if (!matches.length) {
+        return false;
+      }
+      matches.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
+      const calendar = matches[0];
+      const headerRow = [...calendar.querySelectorAll('div')].find((row) => {
+        const text = row.innerText || '';
+        return /AM|PM/.test(text) && row.querySelectorAll('button').length >= 2;
+      });
+      const rowButtons = headerRow
+        ? [...headerRow.querySelectorAll('button')]
+        : [...calendar.querySelectorAll('button')];
+      const labeled = rowButtons.find((button) =>
+        /next|increase month/i.test(
+          (button.getAttribute('aria-label') || '') +
+            (button.getAttribute('title') || ''),
+        ),
+      );
+      const target = labeled || rowButtons[rowButtons.length - 1];
+      if (!target) {
+        return false;
+      }
+      target.click();
+      return true;
+    `);
+    if (!clicked) {
+      throw new Error('Next-month control is missing from the calendar');
+    }
+  }
+
+  async waitForCalendarHeader(expected) {
+    await this.driver.wait(async () => {
+      const header = await this.calendarHeaderText();
+      return header.includes(expected);
+    }, 8000);
+  }
 }
 
 module.exports = { TasksPage };

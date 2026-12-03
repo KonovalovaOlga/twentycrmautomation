@@ -1,185 +1,187 @@
 # Test run log
-# Date: 2026-12-02 18:02:52 PST (America/Los_Angeles)
+# Date: 2026-12-02 20:34:02 PST (America/Los_Angeles)
 # Secrets stripped: Authorization headers, Bearer tokens, API keys, passwords
 
 ## Command: npm run test:ui
 
   TC-001 Create person
-    ✔ new person is shown in the People list after save (3667ms)
+    ✔ new person is shown in the People list after save (3572ms)
 
   TC-002 Update person field
-    ✔ updated name is kept after save (11193ms)
+    ✔ updated name is kept after save (11807ms)
 
   TC-003 Search finds a person
-    ✔ People search returns a person that exists (2355ms)
+    ✔ People search returns a person that exists (2420ms)
 
   TC-004 Search finds no person
-    1) People search returns no rows for a name that does not exist
-UI screenshot: test-results/screenshots/rmx6wgjma/TC-004-attempt-1.png
+    ✔ People search returns no rows for a name that does not exist (4172ms)
 
   TC-005 Search after rename (new name)
-    ✔ People search finds the person by the new name (2322ms)
+    ✔ People search finds the person by the new name (2432ms)
 
   TC-006 Search after rename (old name)
-    ✔ People search does not find the person by the old name (3965ms)
+    ✔ People search does not find the person by the old name (4105ms)
 
   TC-007 Name and email after reload
-    ✔ saved name and email stay the same after page reload (9687ms)
+    ✔ saved name and email stay the same after page reload (11554ms)
 
   TC-008 Unlink company from person
-    ✔ company is not shown on the person after unlink and reload (12497ms)
+    ✔ company is not shown on the person after unlink and reload (14227ms)
 
   TC-009 Special characters in name
-    ✔ name with quotes and angle brackets is shown as plain text (4046ms)
+    ✔ name with quotes and angle brackets is shown as plain text (3966ms)
 
   TC-010 Deleted person is not in search
-    ✔ People search does not find a deleted person (4082ms)
+    ✔ People search does not find a deleted person (4532ms)
 
   TC-011 Duplicate email
-    ✔ duplicate email shows an error and does not create a second record (7518ms)
+    ✔ duplicate email shows an error and does not create a second record (7900ms)
 
   TC-012 Create company
-    ✔ new company is shown in the Companies list after save (3279ms)
+    ✔ new company is shown in the Companies list after save (4041ms)
 
   TC-013 Update company field
-    ✔ updated company name is kept after save (12222ms)
+    ✔ updated company name is kept after save (11491ms)
 
   TC-014 Search finds a company
-    ✔ Companies search returns a company that exists (2688ms)
+    ✔ Companies search returns a company that exists (2738ms)
 
   TC-015 Company search not found
-    ✔ Companies search returns no rows for a name that does not exist (4248ms)
+    ✔ Companies search returns no rows for a name that does not exist (4096ms)
 
   TC-016 Deleted company is not in search
-    ✔ Companies search does not find a deleted company (3981ms)
+    ✔ Companies search does not find a deleted company (4456ms)
 
   TC-017 Opportunity stage change
-    ✔ changed stage is shown on the opportunity record (18539ms)
+    ✔ changed stage is shown on the opportunity record (20379ms)
 
   TC-018 Search after opportunity rename (old name)
-    ✔ Opportunities search does not find the opportunity by the old name (3558ms)
+    ✔ Opportunities search does not find the opportunity by the old name (3919ms)
 
   TC-019 Dashboard opens
-    ✔ selected dashboard opens and shows Deals by Company (3090ms)
+    ✔ selected dashboard opens and shows Deals by Company (3315ms)
 
   TC-020 Named widget after reload
-    ✔ named widget is still shown after page reload (4749ms)
+    ✔ named widget is still shown after page reload (5065ms)
 
   TC-021 Create campaign
-    ✔ new campaign is shown in the Campaigns list after the title is entered (4028ms)
+    ✔ new campaign is shown in the Campaigns list after the title is entered (4184ms)
 
   TC-022 Deleted campaign is not in search
-    ✔ Campaigns search does not find a deleted campaign (3494ms)
+    ✔ Campaigns search does not find a deleted campaign (3549ms)
 
   TC-023 After merge, task from removed contact links to surviving contact
-    2) task from removed contact is linked to surviving contact after merge
-UI screenshot: test-results/screenshots/rmx6wgjma/TC-023-attempt-1.png
+    1) task from removed contact is linked to surviving contact after merge
+UI screenshot: test-results/screenshots/rmx71u76s/TC-023-attempt-1.png
 
   TC-024 Opportunity default currency
-    ✔ UI create stores USD amount in REST (40571ms)
+    ✔ UI create stores USD amount in REST (40916ms)
 
   TC-025 Amount unchanged after closing editor without edits
-    ✔ closing amount editor without edits keeps amountMicros (8701ms)
+    ✔ closing amount editor without edits keeps amountMicros (9149ms)
 
   TC-026 Person company after move
-    ✔ person Company field shows MoveTo after link from company record (26743ms)
+    ✔ person Company field shows MoveTo after link from company record (27038ms)
 
   TC-027 Task shows three linked records
-    3) relations UI lists person, company, opportunity
-UI screenshot: test-results/screenshots/rmx6wgjma/TC-027-attempt-1.png
+    2) relations UI lists person, company, opportunity
+UI screenshot: test-results/screenshots/rmx71u76s/TC-027-attempt-1.png
 
   TC-028 Metadata field description
-    ✔ updateOneField persists description without clearing isNullable (354ms)
+    ✔ updateOneField persists description without clearing isNullable (244ms)
 
   TC-029 Dashboard custom pagination
-    4) paginates six QA companies as five on page 1 and one on page 2
-UI screenshot: test-results/screenshots/rmx6wgjma/TC-029-attempt-1.png
+    3) paginates six QA companies as five on page 1 and one on page 2
+UI screenshot: test-results/screenshots/rmx71u76s/TC-029-attempt-1.png
 
   TC-030 Valid credentials open People
-    ✔ Welcome sign-in opens People with Create Person (4509ms)
+    ✔ Welcome sign-in opens People with Create Person (4658ms)
 
   TC-031 Session remains after reload on People
-    ✔ People list reloads without Welcome (4051ms)
+    ✔ People list reloads without Welcome (3721ms)
 
   TC-032 Sign out returns to Welcome
-    ✔ Sign out blocks Create Person until sign-in again (44301ms)
+    ✔ Sign out blocks Create Person until sign-in again (44510ms)
 
   TC-033 Wrong password blocks sign in
-    ✔ invalid password does not open People (3238ms)
+    ✔ invalid password does not open People (3203ms)
 
   TC-034 Unknown email blocks sign in
-    ✔ unknown email does not open People (3163ms)
+    ✔ unknown email does not open People (3109ms)
 
   TC-035 Empty password blocks sign in
-    ✔ empty password does not open People (3433ms)
+    ✔ empty password does not open People (3470ms)
 
   TC-036 Admin opens Settings Members
-    ✔ Members page lists Admin role (1756ms)
+    ✔ Members page lists Admin role (1722ms)
 
   TC-037 Admin opens Developers API
-    ✔ API settings section is visible (1652ms)
+    ✔ API settings section is visible (1670ms)
 
   TC-038 Admin sees Create API key
-    ✔ Create API key control is visible (1634ms)
+    ✔ Create API key control is visible (1621ms)
 
   TC-039 Member creates a person
-    ✔ Member can create a person on People (6747ms)
+    ✔ Member can create a person on People (6836ms)
 
   TC-040 Member cannot open Developers API
-    ✔ Member does not get Create API key (10658ms)
+    ✔ Member does not get Create API key (10605ms)
 
   TC-041 Member cannot open Members settings
-    ✔ Member cannot manage workspace members (5923ms)
+    ✔ Member cannot manage workspace members (5708ms)
 
   TC-042 Uppercase email signs in
-    ✔ uppercase email reaches People (5086ms)
+    ✔ uppercase email reaches People (5162ms)
 
   TC-043 Password paste signs in
-    ✔ password entry completes sign-in to People (4526ms)
+    ✔ password entry completes sign-in to People (4618ms)
 
   TC-044 Second tab reuses session
-    ✔ Tab B opens People without Welcome (3440ms)
+    ✔ Tab B opens People without Welcome (3556ms)
 
   TC-045 Email with spaces signs in
-    ✔ trimmed/spaced email reaches People (4407ms)
+    ✔ trimmed/spaced email reaches People (4467ms)
 
   TC-046 Search with SQL-like string
-    ✔ People list stays usable after SQL-like search (6636ms)
+    ✔ People list stays usable after SQL-like search (6567ms)
 
   TC-047 Guest deep link to People
-    ✔ Unauthenticated user cannot use Create Person (1401ms)
+    ✔ Unauthenticated user cannot use Create Person (1421ms)
 
   TC-048 Script-like name is plain text
-    ✔ script markup in name does not run and shows as text (8882ms)
+    ✔ script markup in name does not run and shows as text (8673ms)
 
   TC-049 Command Menu opens Create Person
-    ✔ Create Person from Command Menu matches list create (3831ms)
+    ✔ Create Person from Command Menu matches list create (4515ms)
 
   TC-050 Sidebar opens object lists
-    ✔ Sidebar opens People, Companies, and Opportunities (558ms)
+    ✔ Sidebar opens People, Companies, and Opportunities (656ms)
+
+  TC-051 Date picker shows month and year
+    4) calendar header shows January 2026 then February 2026
+UI screenshot: test-results/screenshots/rmx71u76s/TC-051-attempt-1.png
+
+  TC-052 Default country is saved when only a street is entered
+    5) saves Portugal when only a street is entered
+UI screenshot: test-results/screenshots/rmx71u76s/TC-052-attempt-1.png
+
+  TC-053 QA Projects > Next Steps > Add New creates and links a task
+    ✔ Add New in the Next Steps cell creates and links a task (3972ms)
 
 
-  46 passing (10m)
-  4 failing
+  48 passing (11m)
+  5 failing
 
-  1) TC-004 Search finds no person
-       People search returns no rows for a name that does not exist:
-     Error: TC-004 step 2: search for missing name — Wait timed out after 8158ms
-      at stepFail (lib/stepFail.js:4:9)
-      at runStep (lib/stepFail.js:14:5)
-      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-      at async Context.<anonymous> (autotests/ui/tc004-search-person-not-found.test.js:22:5)
-
-  2) TC-023 After merge, task from removed contact links to surviving contact
+  1) TC-023 After merge, task from removed contact links to surviving contact
        task from removed contact is linked to surviving contact after merge:
      Error: Timeout of 60000ms exceeded. For async tests and hooks, ensure "done()" is called; if returning a Promise, ensure it resolves. (/Users/olgakonovalova/Documents/GitHub/twentycrmautomation/autotests/ui/tc023-people-merge-task.test.js)
       at listOnTimeout (node:internal/timers:685:17)
       at process.processTimers (node:internal/timers:618:7)
 
-  3) TC-027 Task shows three linked records
+  2) TC-027 Task shows three linked records
        relations UI lists person, company, opportunity:
 
-      AssertionError [ERR_ASSERTION]: TC-027 step 11: TaskLink company not listed; expected company QA Company TaskLink rmx6wgjma-5 (f2d28a49-2de6-4e13-b4df-30aa5be90973); Relations showed: person:Q QA Person TaskLink rmx6wgjma-4
+      AssertionError [ERR_ASSERTION]: TC-027 step 11: TaskLink company not listed; expected company QA Company TaskLink rmx71u76s-5 (bd40e8c9-eed9-4da7-a0f1-6f303f259bdb); Relations showed: person:Q QA Person TaskLink rmx71u76s-4
 
 false !== true
 
@@ -191,7 +193,7 @@ false !== true
       at Context.<anonymous> (autotests/ui/tc027-task-relations.test.js:94:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
 
-  4) TC-029 Dashboard custom pagination
+  3) TC-029 Dashboard custom pagination
        paginates six QA companies as five on page 1 and one on page 2:
 
       AssertionError [ERR_ASSERTION]: TC-029 step 1: Company list widget is missing
@@ -206,16 +208,40 @@ false !== true
       at Context.<anonymous> (autotests/ui/tc029-dashboard-pagination.test.js:57:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
 
+  4) TC-051 Date picker shows month and year
+       calendar header shows January 2026 then February 2026:
+
+      TC-051 step 1
+      + expected - actual
+
+      -false
+      +true
+      
+      at Context.<anonymous> (autotests/ui/tc051-date-picker-month-year.test.js:52:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+  5) TC-052 Default country is saved when only a street is entered
+       saves Portugal when only a street is entered:
+
+      TC-052 step 1
+      + expected - actual
+
+      -false
+      +true
+      
+      at Context.<anonymous> (autotests/ui/tc052-company-default-country.test.js:91:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
 ## Command: npm run test:api
 
   API-001 Create person
-    ✔ POST creates a person and GET returns the same data (62ms)
+    ✔ POST creates a person and GET returns the same data (56ms)
 
   API-002 Create company
-    ✔ POST creates a company and GET returns the same data (47ms)
+    ✔ POST creates a company and GET returns the same data (68ms)
 
   API-003 Create opportunity
-    ✔ POST creates an opportunity and GET returns the same data (57ms)
+    ✔ POST creates an opportunity and GET returns the same data (80ms)
 
   API-004 Request without API key
     ✔ GET /rest/people without Authorization is rejected
@@ -227,31 +253,31 @@ false !== true
     ✔ GET by a person id that does not exist returns 404
 
   API-007 Unknown fields name
-    ✔ GET people with an unknown fields name returns 400
+    ✔ GET people with an unknown fields name returns 400 (38ms)
 
   API-008 fields returns only requested data
-    ✔ GET people?fields=id,name does not include emails (120ms)
+    ✔ GET people?fields=id,name does not include emails
 
   API-009 Person–company depth
-    ✔ depth=0 returns companyId, depth=1 expands the company (134ms)
+    ✔ depth=0 returns companyId, depth=1 expands the company (62ms)
 
   API-010 Batch create two people
-    ✔ one batch request creates both people (108ms)
+    ✔ one batch request creates both people (42ms)
 
   API-011 Duplicate email
-    ✔ second person with the same email is rejected
+    ✔ second person with the same email is rejected (81ms)
 
   API-012 DELETE then GET
     ✔ GET by id after DELETE does not return the person
 
   API-013 Opportunity remains after company delete
-    ✔ GET opportunity by id after company DELETE still returns the opportunity (79ms)
+    ✔ GET opportunity by id after company DELETE still returns the opportunity (70ms)
 
   API-014 Person loses company link after company delete
-    ✔ GET person by id after company DELETE returns the person without a company link (71ms)
+    ✔ GET person by id after company DELETE returns the person without a company link (91ms)
 
   API-015 Filter by deleted company
-    ✔ people list filtered by a deleted companyId is empty (76ms)
+    ✔ people list filtered by a deleted companyId is empty (81ms)
 
 
-  15 passing (997ms)
+  15 passing (857ms)
