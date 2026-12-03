@@ -73,21 +73,46 @@ describe('TC-027 Task shows three linked records', function () {
 
     await runStep(TC, 9, 'refresh task relations', async () => {
       await tasks.refreshRelations();
+      await tasks.openRelationsList();
     });
     assert.equal(
-      await tasks.linkedRecordsShow(person.fullName),
+      await tasks.relationsListDidOpen(),
       true,
-      `${TC} step 10: TaskLink person not listed`,
+      `${TC} step 9: Relations list did not open`,
+    );
+    const links = await tasks.readRelationsLinks();
+    const shown = tasks.formatRelationsLinks(links);
+    assert.equal(
+      tasks.linksInclude(links, {
+        recordId: personId,
+        name: person.fullName,
+        objectType: 'person',
+      }),
+      true,
+      `${TC} step 10: TaskLink person not listed; expected person ${person.fullName} (${personId}); Relations showed: ${shown}`,
     );
     assert.equal(
-      await tasks.linkedRecordsShow(company.name),
+      tasks.linksInclude(links, {
+        recordId: companyId,
+        name: company.name,
+        objectType: 'company',
+      }),
       true,
-      `${TC} step 11: TaskLink company not listed`,
+      `${TC} step 11: TaskLink company not listed; expected company ${company.name} (${companyId}); Relations showed: ${shown}`,
     );
     assert.equal(
-      await tasks.linkedRecordsShow(opportunity.name),
+      tasks.linksInclude(links, {
+        recordId: opportunityId,
+        name: opportunity.name,
+        objectType: 'opportunity',
+      }),
       true,
-      `${TC} step 12: TaskLink opportunity not listed`,
+      `${TC} step 12: TaskLink opportunity not listed; expected opportunity ${opportunity.name} (${opportunityId}); Relations showed: ${shown}`,
+    );
+    assert.equal(
+      links.length,
+      3,
+      `${TC} step 9: expected exactly three linked records, got ${links.length} (${shown})`,
     );
   });
 });

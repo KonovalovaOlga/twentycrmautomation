@@ -10,9 +10,8 @@ I test software with the healthy suspicion it deserves.
 | --- | --- |
 | [UI · Search after renaming a contact](autotests/ui/tc005-search-after-rename.test.js) | Selenium verifies that the contact is searchable by its new name. Run it with `npm run test:one -- autotests/ui/tc005-search-after-rename.test.js`. |
 | [API · Delete a company linked to a deal](autotests/api/api013-opportunity-after-company-delete.test.js) | The test verifies that the deal survives and its company link is cleared. |
-| [BUG-002 · Linked company missing on the task](bug-reports/BUG-002-task-linked-company-missing.md) | REST accepted the company link. The open Relations list shows the contact and not the company. |
 | [Published run report](reports/report.md) | Latest Mocha run on Twenty v2.58.0. Counts and failures are taken from that report. |
-| [Defects found by automation](bug-reports/README.md) | Three confirmed defects from that UI run: [BUG-001](bug-reports/BUG-001-people-merge-panel-does-not-open.md) merge panel does not open; [BUG-002](bug-reports/BUG-002-task-linked-company-missing.md) linked company missing on the task; [BUG-003](bug-reports/BUG-003-dashboard-next-control-missing.md) company list widget missing on the pagination dashboard. |
+| [Defects found by automation](bug-reports/README.md) | Two documented defects: [BUG-001](bug-reports/BUG-001-people-merge-panel-does-not-open.md) merge panel does not open; [BUG-002](bug-reports/BUG-002-task-linked-company-missing.md) linked company missing on the task. |
 
 ## About Me
 
@@ -50,6 +49,7 @@ This project uses JavaScript and Mocha, with Selenium WebDriver for Chrome UI te
    | `TWENTY_API_KEY` | A key from **Settings → Developers → API → Create key**. Save it when Twenty displays it. Required for API tests **and** for leftover cleanup after a UI run (`mochaHooks` deletes QA records over REST). |
    | `TWENTY_METADATA_FIELD_ID` | Optional. TC-028: the `id` of a required relation field (`isNullable: false`) from **Settings → Data model**. The case skips if this is empty. |
    | `TWENTY_DASHBOARD_PAGINATION_URL` | Optional. TC-029: path to a prepared dashboard other than **My First Dashboard**, with a company list widget, **page size 5**, and six companies that match its filters. Example: `/object/dashboard/{dashboardUuid}`. The case skips if this is empty. **Next** is the expected result on that widget, not a setup step. |
+   | `TWENTY_DASHBOARD_PAGINATION_COMPANIES` | Optional. TC-029: six company names in widget order, comma-separated. Page 1 is the first five; page 2 is the sixth. Required when the dashboard URL is set. |
    | `TWENTY_MEMBER_EMAIL` and `TWENTY_MEMBER_PASSWORD` | Optional. Member account for TC-039–TC-041. Those three cases skip if either value is empty. |
 
 5. Create the two QA roles in **Settings → Members**. The first workspace user is **Admin**: set that profile name to **Admin QA** and put the account in `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Then invite a second user with role **Member**, complete signup, set the profile name to **Member QA**, and put that account in `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD`. Keep at least one **Admin**. Member cases (TC-039–TC-041) skip if the Member credentials are missing.

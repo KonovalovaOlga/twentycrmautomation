@@ -1,8 +1,10 @@
 # BUG-003 — Dashboards > Custom component > Company list widget is missing
 
-**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Mocha HEAD `3d3506d` with uncommitted test-affecting files listed in that report. Published report commit `1c4c9ee`.
+**Draft** — not confirmed as a product defect. The dashboard opened empty; this run does not show that a company list widget was saved before reopen.
 
-**Preconditions** — A dashboard exists with a component that lists companies, supports **page size**, and **Next** pagination. The component is filtered or ordered to show only six QA companies in a fixed order (setup before the test).
+**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Mocha HEAD `5562219` with uncommitted test-affecting files listed in that report.
+
+**Preconditions** — A prepared dashboard (not **My First Dashboard**) exists with a **saved** company list widget, **page size 5**, and six QA companies in a known order that match the widget filters (setup before the test).
 
 ## Steps to reproduce
 
@@ -13,15 +15,15 @@
 
 ## Actual result
 
-The dashboard opened with an empty **Tab 1** and an **Add widget** button. There was no company list. Not confirmed from this run: whether the company list widget was saved before the dashboard was reopened — Olga to verify. Steps 2–4 were not reached.
+The dashboard opened with an empty **Tab 1** and an **Add widget** button. There was no company list. Not confirmed from this run: whether the company list widget was saved before the dashboard was reopened. Steps 2–4 were not reached.
 
 ![Empty dashboard tab showing Add widget instead of a company list](assets/BUG-003/dashboard-empty-add-widget.png)
 
-[Mocha report — TC-029, step 1](https://github.com/KonovalovaOlga/twentycrmautomation/blob/1c4c9ee04e8824872a4c0271972e1b8216e57525/reports/report.md)
+[Mocha report — TC-029, step 1](https://github.com/KonovalovaOlga/twentycrmautomation/blob/5562219f33fe4af26f9059bf3730658ac6fe555a/reports/report.md)
 
 ## Expected result
 
-The company list is visible on **page 1** (pagination control shows at least page **1**).
+The company list widget is visible on **page 1**. **Next** is visible on that widget.
 
 ## Automation
 

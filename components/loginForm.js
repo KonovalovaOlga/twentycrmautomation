@@ -84,6 +84,44 @@ class LoginForm {
     return passwordInput;
   }
 
+  async pastePassword(password) {
+    const passwordInput = await this.driver.wait(
+      until.elementLocated(PASSWORD_INPUT),
+      15000,
+    );
+    await passwordInput.click();
+    await passwordInput.clear();
+    await this.driver.executeScript(
+      `
+      const el = arguments[0];
+      const text = arguments[1];
+      el.focus();
+      const dt = new DataTransfer();
+      dt.setData('text/plain', text);
+      el.dispatchEvent(new ClipboardEvent('paste', {
+        clipboardData: dt,
+        bubbles: true,
+        cancelable: true,
+      }));
+      if (!el.value) {
+        const setter = Object.getOwnPropertyDescriptor(
+          window.HTMLInputElement.prototype,
+          'value',
+        ).set;
+        setter.call(el, text);
+        el.dispatchEvent(new InputEvent('input', {
+          bubbles: true,
+          inputType: 'insertFromPaste',
+          data: text,
+        }));
+      }
+      `,
+      passwordInput,
+      password,
+    );
+    return passwordInput;
+  }
+
   async fillPasswordAndSignIn(password) {
     await this.fillPassword(password);
     const signInButton = await this.driver.wait(
@@ -222,20 +260,11 @@ class LoginForm {
   }
 
   async signOut() {
-    const accountMenu = By.css(
-      'button[aria-label="User"], button[aria-label="Open user menu"], [data-testid="user-menu"]',
+    const logout = By.xpath(
+      "//*[self::a or self::button][normalize-space()='Logout' or normalize-space()='Sign out' or contains(normalize-space(),'Log out')]",
     );
-    const signOutAction = By.xpath(
-      "//button[contains(.,'Sign out')] | //*[normalize-space()='Sign out']/ancestor::button[1]",
-    );
-
-    try {
-      await clickVisible(this.driver, accountMenu, 10000);
-      await clickVisible(this.driver, signOutAction, 10000);
-    } catch {
-      await this.driver.manage().deleteAllCookies();
-      await this.driver.get(`${BASE_URL}/welcome`);
-    }
+    await this.driver.get(`${BASE_URL}/settings`);
+    await clickVisible(this.driver, logout, 15000);
 
     await this.driver.wait(async () => {
       const url = await this.driver.getCurrentUrl();

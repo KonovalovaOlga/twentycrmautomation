@@ -12,6 +12,7 @@ const {
   linkTextVisible,
   changeRecordTitle,
   trackUiCreate,
+  recordTitleContains,
 } = require('../lib/listActions');
 const { opportunitiesApi } = require('../lib/twentyApi');
 const { parseObjectId } = require('../lib/createdRecords');
@@ -65,17 +66,56 @@ class OpportunitiesPage {
       const value = await amountField.getAttribute('value');
       return value && value.replace(/[^\d]/g, '') === String(amount);
     }, 5000);
-    await firstVisible(this.driver, CREATE_FORM_CURRENCY, 5000);
+    this._createFormAmountValue = await amountField.getAttribute('value');
+    const currency = await firstVisible(this.driver, CREATE_FORM_CURRENCY, 5000);
+    this._createFormCurrencyText = (await currency.getText()).replace(/\s+/g, ' ').trim();
     await submitCreateForm(this.driver);
     await trackUiCreate(this.driver, name, 'opportunity');
+    await this.waitForRecordShowing(name);
+  }
+
+  lastCreateFormAmount() {
+    return this._createFormAmountValue || '';
+  }
+
+  lastCreateFormCurrency() {
+    return this._createFormCurrencyText || '';
+  }
+
+  async recordTitleContains(name) {
     try {
-      await this.driver.wait(async () => linkTextVisible(this.driver, name, '/object/opportunity/'), 8000);
-    } catch (error) {
-      if (error.name !== 'TimeoutError') {
-        throw error;
+      if (await recordTitleContains(this.driver, name)) {
+        return true;
       }
-      await this.open();
+    } catch {
+      // Kanban record panel does not always use top-bar-title.
     }
+    return this.recordPanelShowsName(name);
+  }
+
+  async recordPanelShowsName(name) {
+    return this.driver.executeScript(
+      `
+      const name = arguments[0];
+      const nodes = [...document.querySelectorAll('a, h1, h2, span, button')];
+      return nodes.some((node) => {
+        if (!node.offsetParent) {
+          return false;
+        }
+        return (node.textContent || '').replace(/\\s+/g, ' ').trim().includes(name);
+      });
+      `,
+      name,
+    );
+  }
+
+  async waitForRecordShowing(name) {
+    try {
+      await firstVisible(this.driver, AMOUNT_FIELD, 8000);
+    } catch {
+      // Amount field may still be painting; name in the panel is enough.
+    }
+    await this.driver.wait(async () => this.recordTitleContains(name), 15000);
   }
 
   async createOpportunityWithName(name) {

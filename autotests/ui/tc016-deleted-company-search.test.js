@@ -17,8 +17,9 @@ describe('TC-016 Deleted company is not in search', function () {
     await runStep(TC, 1, 'create company', async () => {
       await companies.createCompanyWithName(companyName);
     });
-    await runStep(TC, 2, 'delete company', async () => {
-      await companies.deleteCompany(companyName);
+    await runStep(TC, 2, 'delete company from record', async () => {
+      await companies.openCompany(companyName);
+      await companies.deleteOpenCompany();
     });
   });
 

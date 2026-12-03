@@ -16,6 +16,7 @@ const {
   firstRowIdContaining,
   dismissCreateForm,
   FORM_CREATE_BUTTON,
+  recordTitleContains,
 } = require('../lib/listActions');
 const { peopleApi } = require('../lib/twentyApi');
 const { CommandMenu } = require('./commandMenu');
@@ -25,6 +26,9 @@ const FIRST_NAME_INPUT = By.css('input[placeholder*="irst name"]');
 const LAST_NAME_INPUT = By.css('input[placeholder*="ast name"]');
 const COMPANY_FIELD_VALUE = By.css(
   '[data-testid="record-fields-widget"] [id$="-company"]',
+);
+const EMAILS_FIELD = By.css(
+  '[data-testid="record-fields-widget"] [id$="-emails"]',
 );
 const CREATE_FORM_COMPANY_SELECT = By.xpath(
   '//*[@data-testid="record-creation-form-create-button"]/ancestor::*[.//*[normalize-space()="Company"]][1]//*[normalize-space()="Company"]/following::*[normalize-space()="Select"][1]',
@@ -234,6 +238,30 @@ class PeoplePage {
     await peopleApi.remove(recordId);
   }
 
+  async deleteOpenPerson() {
+    const menu = new CommandMenu(this.driver);
+    await menu.deleteCurrentRecord('Delete Person');
+  }
+
+  async recordTitleContains(name) {
+    return recordTitleContains(this.driver, name);
+  }
+
+  async emailsFieldShows(email) {
+    const field = await firstVisible(this.driver, EMAILS_FIELD, 15000);
+    const text = (await field.getText()).replace(/\s+/g, ' ').trim();
+    return text.includes(email);
+  }
+
+  async createPersonIsVisible() {
+    try {
+      await firstVisible(this.driver, CREATE_PERSON_BUTTON, 5000);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async selectCompanyInCreateForm(companyName) {
     const select = await firstVisible(
       this.driver,
@@ -345,13 +373,15 @@ class PeoplePage {
 
   async openCommandMenuForMerge() {
     const menu = new CommandMenu(this.driver);
-    if (await menu.hasVisibleAction('Merge People', 2000)) {
+    if (await menu.hasVisibleAction('Merge People', 10000)) {
       return;
     }
-    const search = await menu.open({ keepSelection: true });
-    await search.click();
-    await search.clear();
-    await search.sendKeys('Merge');
+    if (!(await menu.isOpen())) {
+      await menu.open({ keepSelection: true });
+    }
+    if (!(await menu.hasVisibleAction('Merge People', 5000))) {
+      throw new Error('Merge People not in Command Menu');
+    }
   }
 
   async commandMenuShowsMergePeople() {
@@ -423,17 +453,30 @@ class PeoplePage {
         throw new Error(`Merge panel does not list ${primaryFullName}`);
       }
       await clickVisible(this.driver, MERGE_SETTINGS_TAB, 10000);
-      await clickVisible(
-        this.driver,
-        By.xpath("//*[@role='button' and contains(normalize-space(),'record holds priority')]"),
-        10000,
+      const secondPriorityLocator = By.css(
+        'button[data-dropdown-item], [role="listbox"] [role="option"]',
       );
-      const secondPriority = await firstDisplayedWithText(
-        this.driver,
-        By.css('button[data-dropdown-item], [role="listbox"] [role="option"]'),
-        'Second record holds priority',
-        10000,
-      );
+      let secondPriority;
+      try {
+        secondPriority = await firstDisplayedWithText(
+          this.driver,
+          secondPriorityLocator,
+          'Second record holds',
+          3000,
+        );
+      } catch {
+        await clickVisible(
+          this.driver,
+          By.xpath("//*[@role='button' and contains(normalize-space(),'record holds')]"),
+          10000,
+        );
+        secondPriority = await firstDisplayedWithText(
+          this.driver,
+          secondPriorityLocator,
+          'Second record holds',
+          10000,
+        );
+      }
       await secondPriority.click();
     }
     await clickVisible(this.driver, MERGE_CONFIRM_BUTTON, 15000);

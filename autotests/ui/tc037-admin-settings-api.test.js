@@ -17,8 +17,9 @@ describe('TC-037 Admin opens Developers API', function () {
     await runStep(TC, 1, 'open Developers API', async () => {
       await settings.openDevelopersApi();
     });
-    const body = await settings.bodyIncludes('API');
-    const keys = await settings.bodyIncludes('key');
-    assert.equal(body || keys, true, `${TC} step 2: API section heading not visible`);
+    const heading =
+      (await settings.headingIncludes('API')) ||
+      (await settings.headingIncludes('API keys'));
+    assert.equal(heading, true, `${TC} step 2: API section heading not visible`);
   });
 });

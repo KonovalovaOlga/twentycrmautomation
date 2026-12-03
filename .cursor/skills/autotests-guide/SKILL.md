@@ -101,6 +101,8 @@ When the relevant HTML is available, use an exact selector. If the DOM is unknow
 
 Review only the tests selected by the user. If none are identified, ask. Read the relevant written cases, page objects, and helpers used by those tests. Apply the sections above to existing selectors as well as new ones. When the relevant HTML is unavailable during review, describe what to inspect before suggesting an exact replacement selector.
 
+For each Expected Result in the written case, identify the assertion or helper that verifies it. Read the helper when it performs the check. Report a mismatch if the check is missing, verifies less than the case requires, or can pass using the wrong record, UI element, or response.
+
 Report issues that can cause incorrect results, unstable tests, or leftover data. Use plain English and put serious findings first.
 
 For each finding, include:

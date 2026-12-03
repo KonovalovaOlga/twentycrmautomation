@@ -11,8 +11,10 @@ const {
   visibleRowCount,
   firstRowIdContaining,
   changeRecordTitle,
+  recordTitleContains,
 } = require('../lib/listActions');
 const { companiesApi } = require('../lib/twentyApi');
+const { CommandMenu } = require('./commandMenu');
 
 const CREATE_COMPANY_BUTTON = By.css('button[aria-label="Create Company"]');
 
@@ -115,6 +117,15 @@ class CompaniesPage {
       return;
     }
     await companiesApi.remove(recordId);
+  }
+
+  async deleteOpenCompany() {
+    const menu = new CommandMenu(this.driver);
+    await menu.deleteCurrentRecord('Delete Company');
+  }
+
+  async recordTitleContains(name) {
+    return recordTitleContains(this.driver, name);
   }
 }
 

@@ -1,9 +1,31 @@
 const assert = require('node:assert/strict');
-const { peopleApi } = require('../../lib/twentyApi');
+const { peopleApi, expectedGot } = require('../../lib/twentyApi');
 const { qaPerson, personApiBody } = require('../../lib/testData');
 const { runStep, requireRecord } = require('../../lib/stepFail');
 
 const TC = 'API-010';
+
+function identityFromPerson(person) {
+  return {
+    lastName: person.lastName,
+    email: person.email,
+  };
+}
+
+function identityFromRecord(record) {
+  return {
+    lastName: record?.name?.lastName || '',
+    email: record?.emails?.primaryEmail || '',
+  };
+}
+
+function formatIdentity({ lastName, email }) {
+  return `${lastName} + ${email}`;
+}
+
+function sameIdentity(left, right) {
+  return left.lastName === right.lastName && left.email === right.email;
+}
 
 describe('API-010 Batch create two people', function () {
   const first = qaPerson({ label: 'BatchA' });
@@ -27,22 +49,47 @@ describe('API-010 Batch create two people', function () {
       }
     }
 
-    assert.equal(created.status, 201, `${TC} step 1: expected POST /rest/batch/people 201, got ${created.status}`);
-    assert.equal(created.records.length, 2, `${TC} step 2: expected two people in batch response`);
-    for (const [index, record] of created.records.entries()) {
-      requireRecord(TC, 3 + index, record, 'batch row missing id');
+    assert.equal(
+      created.status,
+      201,
+      expectedGot(TC, 1, 'POST /rest/batch/people 201', created.status, created.json),
+    );
+    assert.equal(
+      created.records.length,
+      2,
+      `${TC} step 2: expected two people in batch response, got ${created.records.length}`,
+    );
+    for (const record of created.records) {
+      requireRecord(TC, 2, record, 'batch row missing id');
     }
 
-    const fetched = await runStep(TC, 5, 'GET batch-created people', async () =>
+    const fetched = await runStep(TC, 3, 'GET batch-created people', async () =>
       Promise.all([
-        peopleApi.get(ids[0], { fields: 'id,name' }),
-        peopleApi.get(ids[1], { fields: 'id,name' }),
+        peopleApi.get(ids[0], { fields: 'id,name,emails' }),
+        peopleApi.get(ids[1], { fields: 'id,name,emails' }),
       ]),
     );
-    assert.equal(fetched[0].status, 200, `${TC} step 5: expected first GET 200`);
-    assert.equal(fetched[1].status, 200, `${TC} step 6: expected second GET 200`);
+    assert.equal(
+      fetched[0].status,
+      200,
+      expectedGot(TC, 3, 'first GET 200', fetched[0].status, fetched[0].json),
+    );
+    assert.equal(
+      fetched[1].status,
+      200,
+      expectedGot(TC, 3, 'second GET 200', fetched[1].status, fetched[1].json),
+    );
 
-    const lastNames = fetched.map((item) => item.record.name.lastName).sort();
-    assert.deepEqual(lastNames, [first.lastName, second.lastName].sort(), `${TC} step 7: lastName mismatch in batch GET`);
+    const actual = fetched.map((item) => identityFromRecord(item.record));
+    const actualText = actual.map(formatIdentity).join('; ') || 'none';
+    for (const expectedPerson of [first, second]) {
+      const expected = identityFromPerson(expectedPerson);
+      const found = actual.some((row) => sameIdentity(row, expected));
+      assert.equal(
+        found,
+        true,
+        `${TC} step 4: expected ${formatIdentity(expected)}, got ${actualText}`,
+      );
+    }
   });
 });

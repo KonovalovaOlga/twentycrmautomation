@@ -24,9 +24,19 @@ describe('TC-021 Create campaign', function () {
   it('new campaign is shown in the Campaigns list after the title is entered', async function () {
     const campaigns = new CampaignsPage(driver);
     campaignUrl = await campaigns.openNewCampaign();
-    await runStep(TC, 1, 'name new campaign', async () => {
+    assert.equal(
+      await campaigns.recordTitleContains('Untitled'),
+      true,
+      `${TC} step 1: new campaign did not open as Untitled`,
+    );
+    await runStep(TC, 2, 'name new campaign', async () => {
       await campaigns.nameUntitledCampaign(campaignName);
     });
+    assert.equal(
+      await campaigns.recordTitleContains(campaignName),
+      true,
+      `${TC} step 2: campaign title "${campaignName}" not shown`,
+    );
     await runStep(TC, 2, 'open Campaigns list', async () => {
       await campaigns.open();
     });

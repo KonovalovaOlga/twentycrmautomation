@@ -7,7 +7,6 @@ const { requireEnv } = require('../../config');
 const { runStep } = require('../../lib/stepFail');
 
 const TC = 'TC-043';
-const PASSWORD_INPUT = By.css('input[type="password"]');
 const SIGN_IN_BUTTON = By.xpath("//button[contains(.,'Sign in')]");
 
 describe('TC-043 Password paste signs in', function () {
@@ -28,13 +27,14 @@ describe('TC-043 Password paste signs in', function () {
     await runStep(TC, 1, 'reach password field', async () => {
       await login.welcomeToPasswordStep(TC, email);
     });
-    await runStep(TC, 2, 'enter password', async () => {
-      const field = await driver.wait(until.elementLocated(PASSWORD_INPUT), 15000);
-      await field.click();
-      await field.clear();
-      await field.sendKeys(password);
+    await runStep(TC, 2, 'paste password', async () => {
+      const field = await login.pastePassword(password);
       const masked = await field.getAttribute('value');
-      assert.equal(masked?.length > 0, true, `${TC} step 2: password field empty`);
+      assert.equal(
+        masked?.length,
+        password.length,
+        `${TC} step 2: pasted password length mismatch`,
+      );
       await driver.wait(until.elementLocated(SIGN_IN_BUTTON), 10000);
       await driver.findElement(SIGN_IN_BUTTON).click();
     });

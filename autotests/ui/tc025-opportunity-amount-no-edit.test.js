@@ -37,7 +37,7 @@ describe('TC-025 Amount unchanged after closing editor without edits', function 
       await settings.selectNumberFormatCommasAndDot();
     });
     assert.equal(
-      await settings.bodyIncludes('1,234.56'),
+      await settings.numberFormatShows('1,234.56'),
       true,
       `${TC} step 1: Number format expected 1,234.56`,
     );

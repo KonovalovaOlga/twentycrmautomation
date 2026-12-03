@@ -81,11 +81,18 @@ describe('TC-023 After merge, task from removed contact links to surviving conta
     await runStep(TC, 3, 'create task on QA Person B', async () => {
       await people.openPerson(personB.fullName);
       await people.createTaskInPersonTasksSection(taskTitle);
+      await tasks.openTaskByTitle(taskTitle);
+      await tasks.openRelationsList();
     });
     assert.equal(
-      await people.personTasksSectionShowsTaskForPerson(taskTitle, personB.fullName),
+      await tasks.relationsListDidOpen(),
       true,
-      `${TC} step 3: task not shown on QA Person B`,
+      `${TC} step 3: Relations list did not open`,
+    );
+    assert.equal(
+      await tasks.relationsInclude({ name: personB.fullName, objectType: 'person' }),
+      true,
+      `${TC} step 3: task not shown as linked to QA Person B`,
     );
 
     await runStep(TC, 4, 'select both people', async () => {
@@ -140,9 +147,15 @@ describe('TC-023 After merge, task from removed contact links to surviving conta
 
     await runStep(TC, 6, 'open task and check linked person', async () => {
       await tasks.openTaskByTitle(taskTitle);
+      await tasks.openRelationsList();
     });
     assert.equal(
-      await tasks.linkedRecordsShow(personA.fullName),
+      await tasks.relationsListDidOpen(),
+      true,
+      `${TC} step 6: Relations list did not open`,
+    );
+    assert.equal(
+      await tasks.relationsInclude({ name: personA.fullName, objectType: 'person' }),
       true,
       `${TC} step 6: task must be linked to QA Person A`,
     );

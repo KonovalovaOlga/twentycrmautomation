@@ -1,6 +1,6 @@
 # BUG-001 — People > Merge records > Merge panel does not open for two selected contacts
 
-**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Mocha HEAD `3d3506d` with uncommitted test-affecting files listed in that report. Published report commit `1c4c9ee`.
+**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Mocha HEAD `5562219` with uncommitted test-affecting files listed in that report.
 
 ## Steps to reproduce
 
@@ -17,7 +17,7 @@ Step 4 stopped with both contacts selected and Command Menu open. **Merge People
 
 ![People list with two QA contacts selected and Command Menu showing Merge People](assets/BUG-001/people-two-selected-command-menu.png)
 
-[Mocha report — TC-023, step 4](https://github.com/KonovalovaOlga/twentycrmautomation/blob/1c4c9ee04e8824872a4c0271972e1b8216e57525/reports/report.md)
+[Mocha report — TC-023, step 4](https://github.com/KonovalovaOlga/twentycrmautomation/blob/5562219f33fe4af26f9059bf3730658ac6fe555a/reports/report.md)
 
 ## Expected result
 

@@ -18,9 +18,9 @@ describe('TC-036 Admin opens Settings Members', function () {
       await settings.openMembers();
     });
     assert.equal(
-      await settings.bodyIncludes('Admin'),
+      await settings.membersListShowsRole('Admin'),
       true,
-      `${TC} step 3: Admin role label not visible`,
+      `${TC} step 3: Admin role label not visible on a Members row`,
     );
   });
 });

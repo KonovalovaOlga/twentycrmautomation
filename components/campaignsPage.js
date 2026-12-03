@@ -8,6 +8,7 @@ const {
   pageHasText,
   visibleRowCount,
   changeRecordTitle,
+  recordTitleContains,
 } = require('../lib/listActions');
 const { CommandMenu } = require('./commandMenu');
 const { trackCreated, parseObjectId } = require('../lib/createdRecords');
@@ -36,6 +37,10 @@ class CampaignsPage {
 
   async nameUntitledCampaign(name) {
     await changeRecordTitle(this.driver, 'Untitled', name);
+  }
+
+  async recordTitleContains(name) {
+    return recordTitleContains(this.driver, name);
   }
 
   async deleteCurrentCampaign() {

@@ -35,7 +35,10 @@ describe('TC-002 Update person field', function () {
       await people.openPerson(newName);
     });
 
-    const pageText = await driver.findElement({ css: 'body' }).getText();
-    assert.equal(pageText.includes(newName), true, `${TC} step 4: new name "${newName}" not on record`);
+    assert.equal(
+      await people.recordTitleContains(newName),
+      true,
+      `${TC} step 5: new name "${newName}" not in record title`,
+    );
   });
 });

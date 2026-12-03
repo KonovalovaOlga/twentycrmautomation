@@ -32,7 +32,7 @@ Metadata API; UI flows in `Web/`.
 |------|--------|-----------------|
 | 1 | `POST /rest/batch/people` with two **Person bodies** (different `{label}` / `lastName` and different `primaryEmail`). | HTTP **201**. |
 | 2 | Inspect the batch response. | Two person records with two ids. |
-| 3 | `GET /rest/people/{id}?fields=id,name` for each id. | HTTP **200** for each. |
+| 3 | `GET /rest/people/{id}?fields=id,name,emails` for each id. | HTTP **200** for each. |
 | 4 | Compare both returned people to the batch request (`name.lastName` and `emails.primaryEmail`). | Both records are present; each matches its batch entry. |
 
 ---

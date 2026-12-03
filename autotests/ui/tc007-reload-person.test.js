@@ -33,13 +33,17 @@ describe('TC-007 Name and email after reload', function () {
     });
 
     await driver.navigate().refresh();
-    await driver.wait(async () => {
-      const pageText = await driver.findElement({ css: 'body' }).getText();
-      return pageText.includes(personName);
-    }, 15000);
+    await driver.wait(async () => people.recordTitleContains(personName), 15000);
 
-    const pageText = await driver.findElement({ css: 'body' }).getText();
-    assert.equal(pageText.includes(personName), true, `${TC} step 3: name "${personName}" missing after reload`);
-    assert.equal(pageText.includes(email), true, `${TC} step 4: email "${email}" missing after reload`);
+    assert.equal(
+      await people.recordTitleContains(personName),
+      true,
+      `${TC} step 7: name "${personName}" missing after reload`,
+    );
+    assert.equal(
+      await people.emailsFieldShows(email),
+      true,
+      `${TC} step 7: email "${email}" missing after reload`,
+    );
   });
 });

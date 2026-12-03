@@ -38,6 +38,13 @@ class SettingsPage {
     } catch {
       await this.openPath('/settings/members');
     }
+    await this.driver.wait(until.urlContains('members'), 15000);
+    await this.driver.wait(async () => {
+      return (
+        (await this.inviteControlIsVisible()) ||
+        (await this.membersListShowsRole('Admin'))
+      );
+    }, 15000);
   }
 
   async openDevelopersApi() {
@@ -65,6 +72,87 @@ class SettingsPage {
   async bodyIncludes(text) {
     const body = await this.driver.findElement(By.css('body')).getText();
     return body.includes(text);
+  }
+
+  async headingIncludes(text) {
+    const locators = [
+      By.css('[data-testid="top-bar-title"]'),
+      By.css('h1'),
+      By.css('h2'),
+    ];
+    for (const locator of locators) {
+      const nodes = await this.driver.findElements(locator);
+      for (const node of nodes) {
+        try {
+          if (
+            (await node.isDisplayed()) &&
+            (await node.getText()).includes(text)
+          ) {
+            return true;
+          }
+        } catch (error) {
+          if (error.name !== 'StaleElementReferenceError') {
+            throw error;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  async membersListShowsRole(role) {
+    return this.driver.executeScript(
+      `
+      const role = arguments[0];
+      const main =
+        document.querySelector('main') ||
+        document.querySelector('[data-testid="settings-content"]') ||
+        document.body;
+      const text = (main.innerText || '').replace(/\\s+/g, ' ');
+      if (text.includes('Admin Panel') && !text.replace('Admin Panel', '').includes(role)) {
+        return false;
+      }
+      return text.includes(role);
+      `,
+      role,
+    );
+  }
+
+  async inviteControlIsVisible() {
+    const locators = [
+      By.xpath("//button[contains(normalize-space(),'Invite')]"),
+      By.xpath("//a[contains(normalize-space(),'Invite')]"),
+    ];
+    for (const locator of locators) {
+      const nodes = await this.driver.findElements(locator);
+      for (const node of nodes) {
+        try {
+          if (await node.isDisplayed()) {
+            return true;
+          }
+        } catch (error) {
+          if (error.name !== 'StaleElementReferenceError') {
+            throw error;
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  async numberFormatShows(text) {
+    try {
+      const control = await firstVisible(
+        this.driver,
+        By.xpath(
+          `//*[normalize-space()='Number format']/following::*[contains(normalize-space(), ${JSON.stringify(text)})][1]`,
+        ),
+        5000,
+      );
+      return (await control.getText()).includes(text);
+    } catch {
+      return false;
+    }
   }
 
   async isCreateApiKeyVisible() {

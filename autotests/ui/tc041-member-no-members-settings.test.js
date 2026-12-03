@@ -36,7 +36,10 @@ describe('TC-041 Member cannot open Members settings', function () {
     assert.equal(await settings.hasNavLink('Members'), false, `${TC} step 2: Members nav hidden`);
 
     await driver.get(`${BASE_URL}/settings/members`);
-    const body = await settings.bodyIncludes('Invite');
-    assert.equal(body, false, `${TC} step 3: invite/manage controls must not show for Member`);
+    assert.equal(
+      await settings.inviteControlIsVisible(),
+      false,
+      `${TC} step 3: invite/manage controls must not show for Member`,
+    );
   });
 });

@@ -1,7 +1,7 @@
 // Dashboards list and a dashboard with widgets.
 
 const { By, until } = require('selenium-webdriver');
-const { firstVisible, clickVisible, openPage } = require('../lib/visible');
+const { firstVisible, openPage } = require('../lib/visible');
 const { firstHrefContaining } = require('../lib/listActions');
 
 const CREATE_DASHBOARD_BUTTON = By.css(
@@ -9,9 +9,10 @@ const CREATE_DASHBOARD_BUTTON = By.css(
 );
 const WIDGET_HEADER = By.css('.widget-card-header');
 const DASHBOARD_TITLE = By.css('[data-testid="top-bar-title"]');
-const COMPANY_LIST_ROW = By.css("table tbody tr, [role='grid'] [role='row']");
-const NEXT_BUTTON = By.xpath(
-  "//button[contains(.,'Next') or @aria-label='Next' or normalize-space()='Next']",
+const COMPANY_LIST_WIDGET = By.css('.widget:has(table)');
+const WIDGET_ROW_LINKS = By.css("table tbody tr a, [role='grid'] [role='row'] a");
+const NEXT_IN_WIDGET = By.xpath(
+  ".//button[contains(.,'Next') or @aria-label='Next' or normalize-space()='Next']",
 );
 
 class DashboardsPage {
@@ -42,9 +43,13 @@ class DashboardsPage {
     await firstVisible(this.driver, DASHBOARD_TITLE, 15000);
   }
 
+  async companyListWidget() {
+    return firstVisible(this.driver, COMPANY_LIST_WIDGET, 10000);
+  }
+
   async companyListWidgetIsVisible() {
     try {
-      await firstVisible(this.driver, COMPANY_LIST_ROW, 10000);
+      await this.companyListWidget();
       return true;
     } catch {
       return false;
@@ -53,15 +58,60 @@ class DashboardsPage {
 
   async nextIsVisibleInCompanyListWidget() {
     try {
-      await firstVisible(this.driver, NEXT_BUTTON, 10000);
-      return true;
+      const widget = await this.companyListWidget();
+      const buttons = await widget.findElements(NEXT_IN_WIDGET);
+      for (const button of buttons) {
+        if ((await button.isDisplayed()) && (await button.isEnabled())) {
+          return true;
+        }
+      }
+      return false;
     } catch {
       return false;
     }
   }
 
   async clickNextOnCompanyList() {
-    await clickVisible(this.driver, NEXT_BUTTON, 10000);
+    const widget = await this.companyListWidget();
+    const buttons = await widget.findElements(NEXT_IN_WIDGET);
+    for (const button of buttons) {
+      if ((await button.isDisplayed()) && (await button.isEnabled())) {
+        await this.driver.executeScript(
+          'arguments[0].scrollIntoView({block: "center"});',
+          button,
+        );
+        await button.click();
+        return;
+      }
+    }
+    throw new Error('Next is missing from the company list widget');
+  }
+
+  async visibleCompanyNames() {
+    const widget = await this.companyListWidget();
+    const links = await widget.findElements(WIDGET_ROW_LINKS);
+    const names = [];
+    for (const link of links) {
+      if (await link.isDisplayed()) {
+        const text = (await link.getText()).replace(/\s+/g, ' ').trim();
+        if (text) {
+          names.push(text);
+        }
+      }
+    }
+    return names;
+  }
+
+  async waitUntilCompanyRowCount(count) {
+    try {
+      await this.driver.wait(async () => {
+        const names = await this.visibleCompanyNames();
+        return names.length === count;
+      }, 15000);
+    } catch {
+      // Caller compares names and reports unexpected rows.
+    }
+    return this.visibleCompanyNames();
   }
 
   async pageShows(text) {

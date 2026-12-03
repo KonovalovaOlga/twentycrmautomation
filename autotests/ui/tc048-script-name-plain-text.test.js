@@ -1,5 +1,4 @@
 const assert = require('node:assert/strict');
-const { By } = require('selenium-webdriver');
 const { getDriver } = require('../../lib/browser');
 const { PeoplePage } = require('../../components/peoplePage');
 const { qaPerson } = require('../../lib/testData');
@@ -47,11 +46,13 @@ describe('TC-048 Script-like name is plain text', function () {
     await runStep(TC, 5, 'open person record', async () => {
       await people.openPerson(personName);
     });
-    const body = await driver.findElement(By.css('body')).getText();
     assert.equal(
-      body.includes('<script>alert(1)</script>'),
+      await people.recordTitleContains('<script>alert(1)</script>'),
       true,
-      `${TC} step 6: script string not shown as plain text on record`,
+      `${TC} step 5: script string not shown as plain text in the record title`,
     );
+    await runStep(TC, 6, 'delete person from record', async () => {
+      await people.deleteOpenPerson();
+    });
   });
 });

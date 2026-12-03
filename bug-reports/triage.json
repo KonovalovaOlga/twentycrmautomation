@@ -8,18 +8,18 @@
       "report": "bug-reports/BUG-001-people-merge-panel-does-not-open.md"
     },
     {
+      "testId": "TC-023",
+      "symptom": "Timeout of 60000ms exceeded",
+      "status": "confirmed",
+      "bugId": "BUG-001",
+      "report": "bug-reports/BUG-001-people-merge-panel-does-not-open.md"
+    },
+    {
       "testId": "TC-027",
       "symptom": "TaskLink company not listed",
       "status": "confirmed",
       "bugId": "BUG-002",
       "report": "bug-reports/BUG-002-task-linked-company-missing.md"
-    },
-    {
-      "testId": "TC-029",
-      "symptom": "Company list widget is missing",
-      "status": "confirmed",
-      "bugId": "BUG-003",
-      "report": "bug-reports/BUG-003-dashboard-next-control-missing.md"
     },
     {
       "testId": "TC-038",

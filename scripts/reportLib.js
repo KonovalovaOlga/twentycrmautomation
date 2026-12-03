@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { isUiRunnable, screenshotForTest } = require('../lib/screenshots');
 
 const MAX_AGE_DAYS = 10;
 const ROOT = path.join(__dirname, '..');
@@ -418,12 +419,48 @@ function triageStatus(testId, error) {
   return 'Needs investigation';
 }
 
-function summarizeTests(tests, stats) {
+function screenshotsFromOutput(output) {
+  const found = new Map();
+  const pattern = /UI screenshot:\s+(\S+)/g;
+  let match = pattern.exec(output || '');
+  while (match) {
+    const rel = match[1];
+    const idMatch = path.basename(rel).match(/^(TC-\d+|API-\d+)/i);
+    if (idMatch) {
+      found.set(idMatch[1], rel);
+    }
+    match = pattern.exec(output || '');
+  }
+  return found;
+}
+
+function screenshotForFailure(item, fromOutput) {
+  if (!isUiRunnable(item.test)) {
+    return '';
+  }
+  return screenshotForTest(item.test) || fromOutput.get(testId(item.test)) || '';
+}
+
+function screenshotCell(screenshot) {
+  if (!screenshot) {
+    return '—';
+  }
+  const rel = String(screenshot).replaceAll('\\', '/');
+  const abs = path.resolve(ROOT, rel);
+  if (rel.startsWith('bug-reports/') && fs.existsSync(abs)) {
+    const href = path.relative(REPORTS_DIR, abs).replaceAll('\\', '/');
+    return `[screenshot](${href})`;
+  }
+  return `\`${rel.replaceAll('|', '\\|')}\``;
+}
+
+function summarizeTests(tests, stats, output) {
   let productPassed = 0;
   let productFailed = 0;
   let cleanupPassed = 0;
   let cleanupFailed = 0;
   const failures = [];
+  const fromOutput = screenshotsFromOutput(output);
 
   for (const item of tests) {
     const cleanup = isCleanupTest(item.test);
@@ -440,10 +477,12 @@ function summarizeTests(tests, stats) {
         productFailed += 1;
         const id = testId(item.test);
         const error = errorText(item.err);
+        const screenshot = screenshotForFailure(item, fromOutput);
         failures.push({
           id,
           error,
           triage: triageStatus(id, error),
+          ...(screenshot ? { screenshot } : {}),
         });
       }
     }
@@ -514,7 +553,7 @@ function recordMochaRun({ stats, tests, output }) {
   ensureReportsDir();
   const suite = suiteFromTests(tests);
   const stamp = nowStamp();
-  const summary = summarizeTests(tests, stats || {});
+  const summary = summarizeTests(tests, stats || {}, output);
   const run = {
     at: stamp.display,
     command: commandForSuite(suite),
@@ -587,16 +626,32 @@ function failureLines(record, heading) {
   if (!record?.failures?.length) {
     return [];
   }
+  const hasScreenshots = record.failures.some((failure) => failure.screenshot);
   const lines = [
     `### ${heading}`,
     '',
-    '| ID | Error | Triage status |',
-    '|----|-------|---------------|',
   ];
+  if (hasScreenshots) {
+    lines.push(
+      '| ID | Error | Triage status | Screenshot |',
+      '|----|-------|---------------|------------|',
+    );
+  } else {
+    lines.push(
+      '| ID | Error | Triage status |',
+      '|----|-------|---------------|',
+    );
+  }
   for (const failure of record.failures) {
     const error = String(failure.error).replaceAll('|', '\\|');
     const triage = triageStatus(failure.id, failure.error).replaceAll('|', '\\|');
-    lines.push(`| ${failure.id} | ${error} | ${triage} |`);
+    if (hasScreenshots) {
+      lines.push(
+        `| ${failure.id} | ${error} | ${triage} | ${screenshotCell(failure.screenshot)} |`,
+      );
+    } else {
+      lines.push(`| ${failure.id} | ${error} | ${triage} |`);
+    }
   }
   lines.push('');
   return lines;

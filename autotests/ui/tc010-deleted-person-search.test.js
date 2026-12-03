@@ -17,8 +17,9 @@ describe('TC-010 Deleted person is not in search', function () {
     await runStep(TC, 1, 'create person', async () => {
       await people.createPersonWithName(personName);
     });
-    await runStep(TC, 2, 'delete person', async () => {
-      await people.deletePerson(personName);
+    await runStep(TC, 2, 'delete person from record', async () => {
+      await people.openPerson(personName);
+      await people.deleteOpenPerson();
     });
   });
 

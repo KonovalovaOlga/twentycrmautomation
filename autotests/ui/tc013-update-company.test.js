@@ -35,7 +35,10 @@ describe('TC-013 Update company field', function () {
       await companies.openCompany(newName);
     });
 
-    const pageText = await driver.findElement({ css: 'body' }).getText();
-    assert.equal(pageText.includes(newName), true, `${TC} step 4: new name "${newName}" not on record`);
+    assert.equal(
+      await companies.recordTitleContains(newName),
+      true,
+      `${TC} step 4: new name "${newName}" not in record title`,
+    );
   });
 });

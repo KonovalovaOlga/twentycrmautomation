@@ -26,9 +26,21 @@ describe('TC-024 Opportunity default currency', function () {
     await runStep(TC, 1, 'create opportunity with amount', async () => {
       await opportunities.createOpportunityWithNameAndAmount(oppName, '1500');
     });
-    await runStep(TC, 4, 'open opportunity record', async () => {
-      await opportunities.openOpportunity(oppName);
-    });
+    assert.equal(
+      opportunities.lastCreateFormAmount().replace(/[^\d]/g, ''),
+      '1500',
+      `${TC} step 3: Amount on the create form must be 1500`,
+    );
+    assert.equal(
+      opportunities.lastCreateFormCurrency().includes('USD'),
+      true,
+      `${TC} step 3: Currency Code on the create form must show USD`,
+    );
+    assert.equal(
+      await opportunities.recordTitleContains(oppName),
+      true,
+      `${TC} step 4: opportunity title "${oppName}" not shown after Create`,
+    );
 
     const listed = await runStep(TC, 5, 'GET opportunity by name', async () => {
       return opportunitiesApi.list({ filter: `name[eq]:"${oppName}"`, fields: 'id,name,amount' });
