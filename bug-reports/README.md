@@ -22,7 +22,6 @@ Match a Mocha failure with **both** the test ID and the recorded symptom. A matc
 | Test ID | Known symptom | Triage status |
 | --- | --- | --- |
 | TC-023 | Merge panel did not open after clicking Merge People | Confirmed product defect · [BUG-001](BUG-001-people-merge-panel-does-not-open.md) |
-| TC-023 | Timeout of 60000ms exceeded | Confirmed product defect · [BUG-001](BUG-001-people-merge-panel-does-not-open.md) |
 | TC-027 | TaskLink company not listed | Confirmed product defect · [BUG-002](BUG-002-task-linked-company-missing.md) |
 | TC-038 | Create API key control not visible | Not a product defect |
 

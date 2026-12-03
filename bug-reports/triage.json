@@ -8,13 +8,6 @@
       "report": "bug-reports/BUG-001-people-merge-panel-does-not-open.md"
     },
     {
-      "testId": "TC-023",
-      "symptom": "Timeout of 60000ms exceeded",
-      "status": "confirmed",
-      "bugId": "BUG-001",
-      "report": "bug-reports/BUG-001-people-merge-panel-does-not-open.md"
-    },
-    {
       "testId": "TC-027",
       "symptom": "TaskLink company not listed",
       "status": "confirmed",

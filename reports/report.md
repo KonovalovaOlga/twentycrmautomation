@@ -62,7 +62,7 @@ Counts come from the last complete `npm run test:ui` / `npm run test:api`. A one
 | ID | Error | Triage status | Screenshot |
 |----|-------|---------------|------------|
 | TC-004 | TC-004 step 2: search for missing name — Wait timed out after 8158ms | Needs investigation | `test-results/screenshots/rmx6wgjma/TC-004-attempt-1.png` |
-| TC-023 | Timeout of 60000ms exceeded. For async tests and hooks, ensure "done()" is called; if returning a Promise, ensure it resolves. (/Users/olgakonovalova/Documents/GitHub/twentycrmautomation/autotests/ui/tc023-people-merge-task.test.js) | Confirmed product defect · [BUG-001](../bug-reports/BUG-001-people-merge-panel-does-not-open.md) | `test-results/screenshots/rmx6wgjma/TC-023-attempt-1.png` |
+| TC-023 | Timeout of 60000ms exceeded. For async tests and hooks, ensure "done()" is called; if returning a Promise, ensure it resolves. (/Users/olgakonovalova/Documents/GitHub/twentycrmautomation/autotests/ui/tc023-people-merge-task.test.js) | Needs investigation | `test-results/screenshots/rmx6wgjma/TC-023-attempt-1.png` |
 | TC-027 | TC-027 step 11: TaskLink company not listed; expected company QA Company TaskLink rmx6wgjma-5 (f2d28a49-2de6-4e13-b4df-30aa5be90973); Relations showed: person:Q QA Person TaskLink rmx6wgjma-4 | Confirmed product defect · [BUG-002](../bug-reports/BUG-002-task-linked-company-missing.md) | `test-results/screenshots/rmx6wgjma/TC-027-attempt-1.png` |
 | TC-029 | TC-029 step 1: Company list widget is missing | Needs investigation | `test-results/screenshots/rmx6wgjma/TC-029-attempt-1.png` |
 
