@@ -2,6 +2,13 @@
   "failures": [
     {
       "testId": "TC-023",
+      "symptom": "Timeout of 60000ms exceeded",
+      "status": "confirmed",
+      "bugId": "BUG-001",
+      "report": "bug-reports/BUG-001-people-merge-panel-does-not-open.md"
+    },
+    {
+      "testId": "TC-023",
       "symptom": "Merge panel did not open after clicking Merge People",
       "status": "confirmed",
       "bugId": "BUG-001",
@@ -13,6 +20,27 @@
       "status": "confirmed",
       "bugId": "BUG-002",
       "report": "bug-reports/BUG-002-task-linked-company-missing.md"
+    },
+    {
+      "testId": "TC-029",
+      "symptom": "Company list widget is missing",
+      "status": "confirmed",
+      "bugId": "BUG-003",
+      "report": "bug-reports/BUG-003-dashboard-company-list-widget-missing.md"
+    },
+    {
+      "testId": "TC-051",
+      "symptom": "expected calendar header January 2026",
+      "status": "confirmed",
+      "bugId": "BUG-004",
+      "report": "bug-reports/BUG-004-date-picker-month-year-missing.md"
+    },
+    {
+      "testId": "TC-052",
+      "symptom": "expected Portugal on the form and after save",
+      "status": "confirmed",
+      "bugId": "BUG-005",
+      "report": "bug-reports/BUG-005-company-default-country-missing.md"
     },
     {
       "testId": "TC-038",

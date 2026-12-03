@@ -1,6 +1,6 @@
 # BUG-002 — Tasks > Task details > Linked company is missing after saving
 
-**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Mocha HEAD `5562219` with uncommitted test-affecting files listed in that report.
+**Environment** — Twenty `twentycrm/twenty:v2.58.0`, dedicated local Docker workspace, Chrome 158 (headless UI run). Mocha HEAD `008679b` with uncommitted test-affecting files listed in that report.
 
 ## Steps to reproduce
 
@@ -19,11 +19,11 @@
 
 ## Actual result
 
-The open Relations list showed the linked person. The linked company was missing. `POST /rest/taskTargets` for the company returned HTTP 201.
+The Relations chip showed the linked person and **+2**. The company was not listed among the linked records.
 
 ![Task record after the three REST links. Relations chip shows the contact and +2](assets/BUG-002/task-relations-person-chip.png)
 
-[Mocha report — TC-027, step 11](https://github.com/KonovalovaOlga/twentycrmautomation/blob/5562219f33fe4af26f9059bf3730658ac6fe555a/reports/report.md)
+[Mocha report — TC-027, step 11](https://github.com/KonovalovaOlga/twentycrmautomation/blob/008679b869e96a7ceda9075eebd1efa66ad2479e/reports/report.md)
 
 ## Expected result
 

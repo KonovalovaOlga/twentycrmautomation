@@ -14,6 +14,7 @@ Use the prefixes from `lib/testData.js`. The same rules apply in API cases.
 | Company | `QA Company` | `QA Company Link 1730000000-1` |
 | Opportunity | `QA Opp` | `QA Opp Stage 1730000000-1` |
 | Campaign | `QA Camp` | `QA Camp Del 1730000000-1` |
+| Task | `QA Task` | `QA Task DatePicker 1730000000-1` |
 
 Give every created name and person email a **unique `{suffix}`** for this run (`{runId}-{n}` from `getQaRunId()`). Person email: `qa.person.{suffix}@example.com`. Do not reuse the same name or email across cases.
 
@@ -59,3 +60,9 @@ The **word after the prefix** (`Old`, `Link`, `Search`, …) is the **`{label}`*
 Cases that create QA records must delete them even if a check fails. Automated tests delete by record id. Leftover records from the same Mocha process are removed by those ids, then by the run label in the name — not by sweeping every `QA Person` / `QA Company` prefix. **TC-008:** delete the person and the company. **TC-011:** delete the first person; delete the second only if it was created.
 
 Do not delete **My First Dashboard** (TC-019, TC-020).
+
+## Prepared fixtures
+
+- **TC-051:** Create a task whose **Due Date** is January 15, 2026 (automation uses `POST /rest/tasks` with `dueAt`). The signed-in user's interface language is English.
+- **TC-052:** In **Settings → Data model → Companies → Address**, set the default country to **Portugal**. Automation sets that default for the run and restores the previous value afterwards.
+- **TC-053:** Create object **QA Projects** (singular **QA Project**) with a **Next Steps** relation to **Tasks**, show that column, and add row **QA Project A**. Numbered **Setup** steps are in the case file. Set `TWENTY_CUSTOM_OBJECT_PATH=/objects/qaProjects`, `TWENTY_CUSTOM_OBJECT_RECORD_NAME=QA Project A`, `TWENTY_CUSTOM_OBJECT_TASK_FIELD=Next Steps`.

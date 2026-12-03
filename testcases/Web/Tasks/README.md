@@ -9,6 +9,7 @@ UI cases for **Tasks** and links to people, companies, and opportunities.
 | File | Cases |
 |------|-------|
 | [Tasks_Relations.md](Tasks_Relations.md) | TC-027 |
+| [Tasks_Date_Picker.md](Tasks_Date_Picker.md) | TC-051 |
 
 ---
 

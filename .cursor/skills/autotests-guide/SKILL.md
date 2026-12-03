@@ -36,7 +36,7 @@ After editing, report the test command and state that the tests have not been ru
 | Run report | `reports/report.md`, `reports/report.log` |
 | Report scripts | `scripts/mochaReport.js`, `scripts/reportLib.js`, `scripts/pruneReport.js` |
 
-Use the existing `.env` configuration. Admin: `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Member role cases: `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD` (skip test in `before` if missing). Optional: `TWENTY_METADATA_FIELD_ID` (TC-028), `TWENTY_DASHBOARD_PAGINATION_URL` (TC-029). UI Chrome is headless unless `HEADLESS=0`. Never hardcode or log credentials, put real secrets in `.env.example`, or commit `.env`.
+Use the existing `.env` configuration. Admin: `TWENTY_EMAIL` / `TWENTY_PASSWORD`. Member role cases: `TWENTY_MEMBER_EMAIL` / `TWENTY_MEMBER_PASSWORD` (skip test in `before` if missing). Optional: `TWENTY_METADATA_FIELD_ID` (TC-028), `TWENTY_DASHBOARD_PAGINATION_URL` (TC-029), `TWENTY_CUSTOM_OBJECT_PATH` / `TWENTY_CUSTOM_OBJECT_RECORD_NAME` / `TWENTY_CUSTOM_OBJECT_TASK_FIELD` (TC-053, QA Projects / Next Steps). UI Chrome is headless unless `HEADLESS=0`. Never hardcode or log credentials, put real secrets in `.env.example`, or commit `.env`.
 
 ## Test behavior
 
